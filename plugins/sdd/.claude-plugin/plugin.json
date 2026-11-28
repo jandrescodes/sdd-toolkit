@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "sdd",
   "displayName": "Spec-Driven Development",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Complete SDD flow as skills and slash commands: constitution → spec (EARS) → clarification → plan → tasks → implementation → validation → change.",
   "author": {
     "name": "Andres (jandrescodes)",
@@ -10,6 +10,7 @@
   },
   "homepage": "https://github.com/jandrescodes/sdd-toolkit",
   "license": "MIT AND Apache-2.0",
+  "hooks": "./claude-hooks/hooks.json",
   "keywords": [
     "sdd",
     "spec-driven",

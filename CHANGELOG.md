@@ -5,7 +5,38 @@ Semantic versioning. The canonical version lives in
 `plugins/sdd/.claude-plugin/plugin.json`; every release carries a git tag
 **without the `v` prefix** (`0.1.0`, `0.2.0`, …).
 
-## [Unreleased]
+## [0.7.0] - 2026-11-28
+
+The toolkit can now report where a feature stands, keep spec identifiers out of
+code, and be checked against the real client CLIs.
+
+### Added
+
+- `/sdd:status [spec]` (`/sdd-status` with the script): read-only report of the
+  active spec, its phase, task counts, FRs no task references and the
+  verification state, in at most 25 lines with a final `Next:` command. It is
+  backed by `scripts/sdd-status.sh` in the `sdd-flow` skill, so it reaches the
+  plugin, `install.sh` and Copilot CLI installs.
+- `scripts/lint-spec-ids.sh`: reports spec identifiers in code comments and in
+  `AGENTS.md`, `CLAUDE.md`, `README.md` and `CHANGELOG.md`; supports
+  `.sdd-ids-ignore` and an `sdd-ids: allow` line marker. Usable as a CI step.
+- Claude Code hook (plugin only, opt-in with `Spec IDs check: warn`) that runs
+  the linter after each Write or Edit and reports findings new against `HEAD`.
+  Declared only in the Claude manifest, so Copilot CLI does not load it.
+- `tests/smoke-clients.sh` and `docs/smoke-test.md`: local check of the plugin
+  against the real Claude Code, Copilot CLI and opencode, in a temporary home.
+  It is outside the gate and CI.
+- `tests/validate.sh` checks status output against frozen specs and synthetic
+  cases, the linter and the hook against real payloads, with mutation checks.
+
+### Changed
+
+- `tasks` template and command: the feature-closeout block lists only what can be
+  checked from the repo before the commit, not commits, CI runs, tags or
+  releases, so nothing is left to tick afterwards.
+- `AGENTS-sdd-section.md` template: new rule that `FR-n`/`NFR-n`/`Tn`/`CHG-n`
+  identifiers stay in `specs/` and never appear in code comments or operational
+  docs.
 
 ## [0.6.2] - 2026-11-10
 
