@@ -43,6 +43,10 @@ Each Done / Next entry links the feature's folder.
    checkout, Dependabot, `install.sh --prune`, `tests/lint-docs.sh` with
    fixtures, signature tables, and a real-session test of `/sdd:docs`.
    → `CHANGELOG.md`
+8. **Verifiable toolkit (0.7.0)** — `/sdd:status`, the spec-identifier
+   linter with an opt-in Claude Code hook, and a local smoke test against the
+   real clients.
+   → `specs/004-verifiable-toolkit/`
 
 ## Next 🔜
 

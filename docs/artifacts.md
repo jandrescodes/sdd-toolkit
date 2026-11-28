@@ -80,9 +80,12 @@ phase artifacts and `/sdd:docs` is not a ninth phase.
 
 | What               | Path in `sdd-toolkit`                                                                                                            |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| The 9 commands     | `plugins/sdd/commands/{constitution,spec,clarify,plan,tasks,implement,validate,change,docs}.md`                                  |
+| The 10 commands    | `plugins/sdd/commands/{constitution,spec,clarify,plan,tasks,implement,validate,change,docs,status}.md`                           |
 | Flow skill         | `plugins/sdd/skills/sdd-flow/SKILL.md`                                                                                           |
 | Phase templates    | `plugins/sdd/skills/sdd-flow/templates/`                                                                                         |
+| Status script      | `plugins/sdd/skills/sdd-flow/scripts/sdd-status.sh` (read-only report behind `/sdd:status`)                                      |
+| Spec-ID linter     | `plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh` (copy it into a project for CI)                                           |
+| Claude Code hook   | `plugins/sdd/claude-hooks/{hooks.json,spec-ids-hook.sh}` (plugin only; opt-in with `Spec IDs check: warn`)                       |
 | Documents skill    | `plugins/sdd/skills/sdd-documents/SKILL.md`                                                                                      |
 | Document templates | `plugins/sdd/skills/sdd-documents/templates/`                                                                                    |
 | Spec template      | `plugins/sdd/skills/spec-generator/spec-template.md` (separate, Apache-2.0)                                                      |

@@ -55,6 +55,59 @@ language and the skill does the same.
   <what>`, never invented, and everything under `## Notes (hand-written)` is
   kept.
 
+## Status
+
+`/sdd:status [spec]` (`/sdd-status` with the install script) prints, in at
+most 25 lines, the active spec, the current phase, task counts, the FRs no
+task references, the verification state, and a final `Next:` line. It writes
+nothing. Ask for it in plain language in any client ("where are we in the
+SDD flow?", "¿en qué fase vamos?"); on Copilot CLI there is no slash command,
+so run the script yourself.
+
+The script is `scripts/sdd-status.sh` in this skill's folder. Run it from the
+project root as `bash <path> [spec]`; the first path that exists is:
+
+- Plugin: `scripts/sdd-status.sh` inside the `sdd` plugin's `sdd-flow` skill.
+- Script install: `~/.claude/skills/sdd-flow/scripts/sdd-status.sh` or
+  `~/.config/opencode/skills/sdd-flow/scripts/sdd-status.sh`.
+
+If it can't run, apply the same rules to the files and say so:
+
+- **Active spec**: the highest-numbered `specs/NNN-<slug>/` that is not
+  closed (an argument overrides; two folders with one number: the last by
+  name). Closed = `validation.md` whose first non-empty `## Verdict` line
+  starts with `Spec fulfilled` and no `### CHG-n — YYYY-MM-DD —` entry in the
+  spec dated after the validation's `**Date:**`.
+- **Phase** = the first unmet step: constitution, spec, open clarification
+  markers outside code, plan, tasks, unchecked `Tn` tasks, validation file,
+  fulfilled verdict (otherwise phase 6: fix, then re-validate), no newer
+  `CHG-n`.
+- **FRs without a task**: the spec's `- FR-n:` lines that no task block
+  references (`FR-a, FR-b`, `FR-a, b`, `FR-a..FR-b`, `FR-a–b`).
+- **Verification**: FRs missing from `validation.md`'s table or marked
+  `FAIL` or `NOT COVERED`; "pending" when the file doesn't exist.
+- An artifact that exists but yields nothing is reported as "could not
+  parse", never as zero. The `Next:` command is shown with the client's
+  prefix.
+
+## Spec-ID lint
+
+Spec identifiers (`FR-n`, `NFR-n`, `CHG-n`, `Tn`) live in `specs/` and the
+derived documents. They must not appear in code comments or in `AGENTS.md`,
+`CLAUDE.md`, `README.md` and `CHANGELOG.md`; the spec↔code trail lives in the
+commit or PR message. `scripts/lint-spec-ids.sh` in this skill's folder checks
+it: `bash <path> [file...]` from the project root (no files: every tracked
+and untracked-not-ignored file), exit 0 clean, 1 findings as `path:line: id`,
+2 usage error. Only comment text is read, by file type; `specs/`, `docs/`,
+`deliverables/`, vendored and build folders, and globs in `.sdd-ids-ignore`
+are skipped, and a line with `sdd-ids: allow` is ignored.
+
+The plugin also ships a Claude Code hook that runs the linter after each
+Write or Edit and reports findings that are new against `HEAD`. It is opt-in:
+one active `Spec IDs check: warn` line in `AGENTS.md` or `CLAUDE.md` turns it
+on, `off` or no line silences it. `install.sh` does not install the hook, and
+Copilot CLI never loads it.
+
 ## Starting a project from scratch
 
 1. Copy the templates from this skill's `templates/` folder into the

@@ -66,6 +66,25 @@ docroot.
 templates: any prior "read `CLAUDE.md` first" or ad-hoc flow now points to
 the SDD flow. Leave historical `CHANGELOG` mentions intact.
 
+### 9. Keep spec identifiers out of code and operational docs
+
+`FR-n`, `NFR-n`, `CHG-n` and `Tn` belong in `specs/`, not in code comments or
+in `AGENTS.md`, `CLAUDE.md`, `README.md` and `CHANGELOG.md`. To enforce it:
+
+- **CI:** copy `plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh` into the
+  project (for example `scripts/`) and add `bash scripts/lint-spec-ids.sh` as
+  a CI step. It checks the repo's files with no arguments and exits 1 on
+  findings. List paths to skip, one glob per line, in `.sdd-ids-ignore`; put
+  `sdd-ids: allow` on a line to skip it.
+- **Hook (Claude Code plugin only):** the plugin reports findings right after
+  a Write or Edit. Opt in with one active `Spec IDs check: warn` line in
+  `AGENTS.md` or `CLAUDE.md` (it is in the `AGENTS-sdd-section.md` block);
+  opt out with `Spec IDs check: off` or by deleting the line. `install.sh`
+  does not install the hook, and Copilot CLI does not load it, so CI is the
+  check that covers every client.
+- **Existing violations:** run the linter once, fix the comments in their own
+  commit, then turn on the CI step.
+
 ## Example — a repo with an MVP and a prior ad-hoc `spec/` structure
 
 Typical shape of the adoption, in a single `docs:` commit (no code touched):

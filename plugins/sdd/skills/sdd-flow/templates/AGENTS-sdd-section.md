@@ -62,3 +62,18 @@ layer.
 - **`docs/`, `specs/`, and `deliverables/` are versioned (or ignored) but not
   deployed**: exclude them from the deploy artifact and the docroot.
 - Don't modify `specs/` outside its phase without an explicit request.
+- **Spec identifiers stay in `specs/`**: `FR-n`, `NFR-n`, `Tn` and `CHG-n` live
+  in `specs/` (and the derived documents). Code comments, `AGENTS.md`,
+  `CHANGELOG.md` and `README.md` describe behavior in domain terms; the
+  spec↔code trail lives in the commit or PR message.
+<!--
+  The line below turns on the Claude Code hook that reports spec identifiers
+  in comments right after a Write or Edit (`warn`) or silences it (`off`).
+  Keep exactly one active line with the value `warn` or `off`, and delete
+  this note. Only the plugin installs the hook; `install.sh` does not.
+-->
+- Spec IDs check: warn
+- **Lint spec identifiers in CI**: copy `skills/sdd-flow/scripts/lint-spec-ids.sh`
+  from the toolkit into the project (for example `scripts/`) and run
+  `bash scripts/lint-spec-ids.sh` as a CI step. It exits 1 on findings. A
+  `.sdd-ids-ignore` file at the root lists paths to skip.

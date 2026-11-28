@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon.png" alt="sdd-toolkit" width="96">
+
 # sdd-toolkit
 
 **The complete Spec-Driven Development (SDD) flow packaged as skills and
@@ -8,7 +10,7 @@ slash commands for [Claude Code](https://claude.com/claude-code) and
 [GitHub Copilot](https://github.com/features/copilot).**
 
 [![validate](https://github.com/jandrescodes/sdd-toolkit/actions/workflows/validate.yml/badge.svg)](https://github.com/jandrescodes/sdd-toolkit/actions/workflows/validate.yml)
-&nbsp;[![plugin](https://img.shields.io/badge/plugin-0.6.1-2f81f7)](./CHANGELOG.md)
+&nbsp;[![plugin](https://img.shields.io/badge/plugin-0.7.0-2f81f7)](./CHANGELOG.md)
 &nbsp;![license](https://img.shields.io/badge/license-MIT%20%2B%20Apache--2.0-blue)
 
 <em>The spec is the contract: if it isn't there, it isn't implemented.<br>
@@ -18,10 +20,33 @@ Every phase leaves a versioned artifact in the repo.</em>
 
 ---
 
+## Why
+
+An AI agent writes code fast and drifts from what you meant. SDD fixes the
+order: the agreed spec comes first, and every phase leaves a versioned
+artifact in the repo, so intent, plan, tasks and evidence stay reviewable.
+
+- **Eight phases, one command each**, from the project's principles to a
+  validated feature, plus a status report and a documents generator.
+- **Verification first**: tasks are implemented one at a time, each with a
+  "Done when" check, and `validate` walks every requirement against evidence.
+- **One source, three clients**: the same skills and commands ship to Claude
+  Code, opencode and GitHub Copilot CLI.
+- **Checked, not assumed**: a quality gate and a smoke test against the real
+  client CLIs back every release.
+
+| Client                 | How it installs                   | What you get                          |
+| ---------------------- | --------------------------------- | ------------------------------------- |
+| Claude Code            | plugin (`/plugin install`)        | commands, skills, opt-in spec-ID hook |
+| opencode               | `install.sh --target opencode`    | commands (`/sdd-<phase>`) and skills  |
+| GitHub Copilot CLI     | plugin (`copilot plugin install`) | skills only (ask in natural language) |
+| Claude Code, no plugin | `install.sh --target claude`      | commands (`/sdd-<phase>`) and skills  |
+
 ## The flow
 
-Eight phases, each with its artifact and slash command, plus one
-cross-cutting command, `docs`, that builds project documents (see below).
+Eight phases, each with its artifact and slash command, plus two
+cross-cutting commands: `docs`, which builds project documents, and `status`,
+which reports where the flow stands (both below).
 
 | #   | Phase          | Artifact                                            | Command         |
 | --- | -------------- | --------------------------------------------------- | --------------- |
@@ -46,14 +71,32 @@ templates); phase 2 is driven by **`spec-generator`** (requirements
 interview); documents are built by **`sdd-documents`**. Full map of
 artifacts and paths: [`docs/artifacts.md`](./docs/artifacts.md).
 
+## Beyond the phases
+
+### Status
+
+`/sdd:status [spec]` (`/sdd-status` with the script; on Copilot CLI just ask
+"where are we in the SDD flow?") prints, in at most 25 lines, the active spec,
+its phase, task counts, the FRs no task references, the verification state,
+and the next command. It writes nothing.
+
+### Spec identifiers stay out of code
+
+`FR-n`, `NFR-n`, `CHG-n` and `Tn` belong in `specs/`, not in code comments or
+in `AGENTS.md`, `CLAUDE.md`, `README.md` and `CHANGELOG.md`.
+`plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh` checks it (copy it into
+your CI), and the Claude Code plugin ships an opt-in hook that reports a leak
+right after a Write or Edit (`Spec IDs check: warn` in `AGENTS.md`). Details in
+[`docs/ADOPTING.md`](./docs/ADOPTING.md).
+
 ### Project documents
 
 `/sdd:docs <prd|trd|acceptance|changes|delivery|schema|flow|ux> [feature]`
 (`/sdd-docs` with the script; on Copilot CLI just ask for the document) derives
 a PRD, a TRD, an acceptance record, a scope change log, a delivery package, a
 schema document, an app flow, or a UX brief from the existing specs, plans, and
-validations. It is a cross-cutting command, not a ninth
-phase, and nothing is written until you approve the proposal.
+validations. It is a cross-cutting command, not a ninth phase, and nothing is
+written until you approve the proposal.
 
 - The client-facing documents (including `deliverables/delivery.md`) go to
   `deliverables/` (excluded from deploy and proposed for `.gitignore`). The
@@ -104,9 +147,9 @@ nothing), `--force` (overwrites destinations that differ), `--prune` (deletes
 installed toolkit files that no longer exist in the source; without it they
 are only reported). Idempotent.
 
-> **Pick one path.** Installing the plugin and also running `install.sh
---target claude` duplicates every phase (`/sdd:spec` and `/sdd-spec`). On
-> opencode, `install.sh --target opencode` is enough.
+> **Pick one path.** Installing the plugin and also running
+> `install.sh --target claude` duplicates every phase (`/sdd:spec` and
+> `/sdd-spec`). On opencode, `install.sh --target opencode` is enough.
 
 ## Quick start
 
@@ -125,10 +168,22 @@ New project _(commands shown as the plugin form; with the script they're
 **Repo with history** (existing MVP, scattered conventions)**?** Don't start
 from scratch: [`docs/ADOPTING.md`](./docs/ADOPTING.md).
 
+## Documentation
+
+| Document                                         | What it covers                                              |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| [`docs/artifacts.md`](./docs/artifacts.md)       | where every artifact lives and who writes it                |
+| [`docs/ADOPTING.md`](./docs/ADOPTING.md)         | adopting SDD in a repo with history, CI linter, hook opt-in |
+| [`docs/smoke-test.md`](./docs/smoke-test.md)     | the client smoke test, manual checklist and results         |
+| [`docs/constitution.md`](./docs/constitution.md) | the toolkit's own principles                                |
+| [`docs/roadmap.md`](./docs/roadmap.md)           | shipped features and backlog                                |
+| [`CHANGELOG.md`](./CHANGELOG.md)                 | per-version history                                         |
+
 ## Repo structure
 
 ```
 plugins/sdd/                             single source of truth (skills + commands)
+assets/icon.png                          README icon (not shipped with the plugin)
   skills/sdd-flow/templates/             artifact templates (MIT)
   skills/sdd-documents/templates/        document templates: prd, trd, acceptance, changes, delivery, schema, app-flow, ux-brief (MIT)
   skills/spec-generator/spec-template.md spec template (Apache-2.0)
@@ -136,9 +191,10 @@ docs/constitution.md · docs/roadmap.md   the toolkit's own SDD artifacts (livin
 docs/app-flow.md · docs/ux-brief.md      the toolkit's own derived documents (generated by `/sdd:docs`)
 docs/ADOPTING.md                         adopting SDD into a repo with history
 docs/artifacts.md                        canonical map: where each artifact lives
-specs/001-… · 002-… · 003-…              the toolkit's own spec + plan + tasks + validation, one folder per feature
+specs/001-… · 002-… · 003-… · 004-…            the toolkit's own spec + plan + tasks + validation, one folder per feature
 install.sh                               distribution for opencode / Claude without the plugin
-tests/validate.sh                        quality gate (JSON + frontmatter + version + template references + install.sh smoke test)
+tests/validate.sh                        quality gate (JSON + frontmatter + version + template references + install.sh smoke test + status and linter fixtures)
+tests/smoke-clients.sh                   local check against the real Claude Code / Copilot CLI / opencode (see docs/smoke-test.md)
 CHANGELOG.md                             per-version history
 ```
 
@@ -154,11 +210,16 @@ commit. Per-version detail is in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Development
 
+Gate before every release: `bash tests/validate.sh` and
+`claude plugin validate ./plugins/sdd --strict`. The smoke test is local only,
+because the client CLIs are not on the CI runner.
+
 ```
 bash tests/validate.sh                          # quality gate
 bash tests/lint-docs.sh docs/app-flow.md        # shape of a generated document
 claude plugin validate ./plugins/sdd --strict   # Claude plugin manifest
-copilot plugin install ./plugins/sdd             # Copilot local smoke test
+bash tests/smoke-clients.sh                     # real clients, local only
+bash plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh   # spec identifiers in comments
 ```
 
 Only edit under `plugins/sdd/`. Everything else is a copy or an example.
@@ -167,7 +228,7 @@ Only edit under `plugins/sdd/`. Everything else is a copy or an example.
 
 Dual license:
 
-- **MIT** — the repo's own work: `install.sh`, `tests/validate.sh`, the 9
+- **MIT** — the repo's own work: `install.sh`, `tests/validate.sh`, the 10
   slash commands, the `sdd-flow` and `sdd-documents` skills with their templates
   (`roadmap.md`, `validation.md`, `CLAUDE.md`, `AGENTS-sdd-section.md`,
   `plan.md`, `tasks.md`, and the document templates), and the plugin
