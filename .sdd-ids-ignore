@@ -1,0 +1,6 @@
+# Paths the spec-ID linter never checks (see plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh).
+
+# Templates and test fixtures carry identifiers on purpose.
+
+plugins/sdd/skills/\*/templates/
+tests/fixtures/
