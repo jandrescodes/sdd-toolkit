@@ -1,0 +1,3 @@
+No feature open: every spec is closed.
+Last closed: specs/001-x
+Next: spec

@@ -1,0 +1,6 @@
+Spec: specs/001-x (3 of 5 phases done)
+Phase: 6 Implementation
+Tasks: 0 done, 1 pending (next: T1) · closeout: 0 of 0
+FRs without a task (1 of 2): FR-2
+Verification: pending (no validation.md)
+Next: implement 1

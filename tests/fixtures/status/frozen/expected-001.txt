@@ -1,0 +1,6 @@
+Spec: specs/001-sdd-toolkit (5 of 5 phases done)
+Phase: closed
+Tasks: 20 done, 0 pending (next: -) · closeout: 4 of 5
+FRs: all 20 referenced by a task
+Verification: all 20 FRs pass
+Next: spec

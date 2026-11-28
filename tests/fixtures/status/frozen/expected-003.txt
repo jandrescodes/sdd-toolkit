@@ -1,0 +1,6 @@
+Spec: specs/003-derived-docs (5 of 5 phases done)
+Phase: closed
+Tasks: 23 done, 0 pending (next: -) · closeout: 3 of 4
+FRs: all 34 referenced by a task
+Verification: all 34 FRs pass
+Next: spec

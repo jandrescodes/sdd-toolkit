@@ -1,0 +1,6 @@
+Spec: specs/001-y (1 of 5 phases done)
+Note: number 001 is used by more than one folder; using the last by name.
+Phase: 4 Planning
+Tasks: no tasks.md yet
+Verification: pending (no validation.md)
+Next: plan

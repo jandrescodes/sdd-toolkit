@@ -1,0 +1,6 @@
+Spec: specs/001-x (4 of 5 phases done)
+Phase: 7 Validation
+Tasks: 2 done, 0 pending (next: -) · closeout: 0 of 0
+FRs: all 2 referenced by a task
+Verification: pending (no validation.md)
+Next: validate

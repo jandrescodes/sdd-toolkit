@@ -1,0 +1,6 @@
+Spec: specs/002-docs-profiles (5 of 5 phases done)
+Phase: closed
+Tasks: 30 done, 0 pending (next: -) · closeout: 4 of 4
+FRs: all 51 referenced by a task
+Verification: all 51 FRs pass
+Next: spec

@@ -1,0 +1,5 @@
+Spec: specs/001-x (2 of 5 phases done)
+Phase: 5 Tasks
+Tasks: could not parse specs/001-x/tasks.md
+Verification: pending (no validation.md)
+Next: tasks

@@ -1,0 +1,2 @@
+No feature open: no spec folders under specs/.
+Next: spec
