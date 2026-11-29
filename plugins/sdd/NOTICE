@@ -1,0 +1,45 @@
+sdd-toolkit
+Copyright (c) 2026 Jose Andrés Meneces López
+
+This product includes software developed as part of Brais Moure's
+(MoureDev) Spec-Driven Development course:
+
+    https://github.com/mouredev/hello-sdd
+    License: Apache License 2.0
+
+The following files derive from material in that repository and are
+distributed under the Apache License 2.0 (see LICENSE-APACHE), not under
+this project's MIT license:
+
+    plugins/sdd/skills/spec-generator/SKILL.md
+        — derived from hello-sdd's spec-generator SKILL.md.
+          Modified: frontmatter `description` text; `specs/NNN` numbering
+          rule (monotonic counter, not tied to the roadmap); `**Status:**`
+          field in the drafting step; translated to English with the spec
+          content language now chosen by the target project.
+
+    plugins/sdd/skills/spec-generator/spec-template.md
+        — copy of hello-sdd's spec template (samples/spec.md /
+          skills/spec-generator/spec-template.md). Translated to English;
+          no other content changes.
+
+    plugins/sdd/skills/sdd-flow/templates/AGENTS.md
+        — derived from hello-sdd's samples/AGENTS.md.
+          Modified: paths in backticks; rule against touching `specs/`;
+          more explicit end-of-task verification; verification-as-a-gate
+          line in Commands; precedence and docs/specs-not-deployed rules;
+          translated to English.
+
+    plugins/sdd/skills/sdd-flow/templates/constitution.md
+        — structure based on hello-sdd's docs/constitution.md, generalized
+          into blanks. Modified: no stack-specific examples; "tests as a
+          gate" principle broadened to "verification as a gate" to admit a
+          documented manual checklist; added a "product scope" principle;
+          translated to English.
+
+The SDD method, the application of EARS notation, and the idea for the
+`spec-generator` skill come from that same course. This repository only
+packages and distributes that flow as a Claude Code plugin and an install
+script.
+
+All credit for the method goes to MoureDev.
