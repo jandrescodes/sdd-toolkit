@@ -153,6 +153,9 @@ check_opencode() {
     pass "install.sh --target both"
     run opencode debug skill
     if needs_login; then manual "opencode debug skill"
+    elif printf '%s' "$RUN_OUT" | grep -qi 'unknown subcommand'; then
+      # opencode 2.x dropped `debug skill`; without it the skills cannot be listed offline.
+      manual "opencode skill listing (\`debug skill\` no longer exists in this opencode)"
     else
       local s n
       for s in sdd-flow spec-generator sdd-documents; do

@@ -10,6 +10,9 @@ root, substitute the temp project in tests), `__TRANSCRIPT__`, `__SESSION__`,
 - `post-write-with-id.json`: `Write` of `src/a.php` with a spec identifier in
   a comment.
 - `post-write-clean.json`: `Write` of `src/b.php` with no identifier.
+- `post-edit-with-id.json`: `Edit` of `src/a.php` whose `new_string` adds a
+  spec identifier in a comment. Same capture method, hook matcher `Edit`; only
+  the edited text was changed afterwards, so the identifier is present.
 
 ## Findings
 
@@ -24,5 +27,8 @@ root, substitute the temp project in tests), `__TRANSCRIPT__`, `__SESSION__`,
   with exit 0 reaches the agent as additional context (it quoted the probe
   text back verbatim). Plain stderr with exit 0 was not observed reaching the
   agent, so the hook must use this JSON channel.
-- Only `Write` was exercised. `Edit` and `MultiEdit` were not captured, so
-  their `tool_input.file_path` is an assumption the hook tests do not cover.
+- `Edit` carries the same `tool_input.file_path` (absolute) and
+  `tool_response.filePath`, plus `old_string`, `new_string` and
+  `replace_all`; the hook reads only the path.
+- `MultiEdit` was not captured, so its `tool_input.file_path` is an
+  assumption the hook tests do not cover.

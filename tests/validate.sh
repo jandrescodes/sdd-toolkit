@@ -25,6 +25,14 @@ json_check() {
   fi
 }
 
+json_check_stdin() {
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json,sys; json.load(sys.stdin)'
+  else
+    node -e "JSON.parse(require('fs').readFileSync(0,'utf8'))"
+  fi
+}
+
 # Extrae el valor de una clave del frontmatter YAML (--- ... ---) de un .md.
 frontmatter_value() {
   awk -v key="$2" '
@@ -59,6 +67,19 @@ if [ -n "$hooks_ref" ] && [ -f "$PLUGIN/${hooks_ref#./}" ]; then
 else
   fail "plugin.json: 'hooks' ausente o apunta a un archivo que no existe (${hooks_ref:-sin clave})"
 fi
+
+echo "→ Avisos Apache-2.0 dentro del plugin"
+# Claude Code y Copilot instalan solo la carpeta del plugin: el texto de la
+# licencia y el NOTICE deben viajar dentro, idénticos a los de la raíz.
+for f in LICENSE-APACHE NOTICE; do
+  if [ ! -f "$PLUGIN/$f" ]; then
+    fail "plugins/sdd/$f falta (las instalaciones por plugin no lo recibirían)"
+  elif ! cmp -s "$ROOT/$f" "$PLUGIN/$f"; then
+    fail "plugins/sdd/$f difiere de $f en la raíz"
+  else
+    ok "plugins/sdd/$f"
+  fi
+done
 
 echo "→ Skills (frontmatter name + description)"
 if [ -d "$PLUGIN/skills" ]; then
@@ -230,7 +251,7 @@ fi
 echo "→ Hook de identificadores de spec (payloads reales de Claude Code)"
 HOOK="$PLUGIN/claude-hooks/spec-ids-hook.sh"
 HFIX="$ROOT/tests/fixtures/hooks"
-if [ -f "$HOOK" ] && [ -f "$HFIX/post-write-with-id.json" ] && [ -f "$HFIX/post-write-clean.json" ]; then
+if [ -f "$HOOK" ] && [ -f "$HFIX/post-write-with-id.json" ] && [ -f "$HFIX/post-write-clean.json" ] && [ -f "$HFIX/post-edit-with-id.json" ]; then
   [ -s "$HFIX/VERSION" ] && ok "fixtures capturados con Claude Code $(head -n 1 "$HFIX/VERSION")" || fail "falta tests/fixtures/hooks/VERSION"
   HP="$(mktemp -d)"; mkdir -p "$HP/src"
   printf '# Project\n\nSpec IDs check: warn\n' > "$HP/AGENTS.md"
@@ -242,8 +263,13 @@ if [ -f "$HOOK" ] && [ -f "$HFIX/post-write-with-id.json" ] && [ -f "$HFIX/post-
   }
   out="$(hook_run "$HFIX/post-write-with-id.json")"
   case "$out" in *'"additionalContext"'*'src/a.php:1: FR-3'*) ok "hook: avisa del identificador" ;; *) fail "hook: no avisó del identificador: $out" ;; esac
-  printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null \
+  printf '%s' "$out" | json_check_stdin 2>/dev/null \
     && ok "hook: la salida es JSON válido" || fail "hook: salida no es JSON válido: $out"
+  out="$(hook_run "$HFIX/post-edit-with-id.json")"
+  case "$out" in *'"additionalContext"'*'src/a.php:1: FR-3'*) ok "hook: avisa del identificador tras un Edit" ;; *) fail "hook: no avisó tras un Edit: $out" ;; esac
+  [ -z "$(sed 's/"file_path"/"zzz"/' "$HFIX/post-edit-with-id.json" | sed "s#__PROJECT__#$HP#g" | CLAUDE_PROJECT_DIR="$HP" bash "$HOOK" 2>/dev/null)" ] \
+    && ok "mutación: sin el campo file_path el hook no avisa (el fixture depende del campo)" \
+    || fail "mutación: el hook avisó sin file_path"
   [ -z "$(hook_run "$HFIX/post-write-clean.json")" ] && ok "hook: archivo limpio sin salida" || fail "hook: el archivo limpio produjo salida"
   printf 'Spec IDs check: off\n' > "$HP/AGENTS.md"
   [ -z "$(hook_run "$HFIX/post-write-with-id.json")" ] && ok "hook: 'off' sin salida" || fail "hook: 'off' produjo salida"
@@ -368,6 +394,8 @@ echo "→ install.sh — prueba de humo (HOME temporal)"
 if [ -x "$ROOT/install.sh" ]; then
   SMOKE="$(mktemp -d)"
   trap 'rm -rf "$SMOKE"' EXIT
+  # Una variable heredada del entorno apuntaría la instalación fuera del HOME temporal.
+  unset XDG_CONFIG_HOME
 
   # target ausente / inválido → salida 1
   HOME="$SMOKE" "$ROOT/install.sh" >/dev/null 2>&1 \
@@ -408,7 +436,7 @@ if [ -x "$ROOT/install.sh" ]; then
 
   # idempotencia: segunda pasada sin cambios
   out2="$(HOME="$SMOKE" "$ROOT/install.sh" --target both 2>&1)"
-  printf '%s\n' "$out2" | grep -q "Sin cambios" && ok "idempotente" || fail "segunda pasada no fue idempotente: $out2"
+  printf '%s\n' "$out2" | grep -q "No changes" && ok "idempotente" || fail "segunda pasada no fue idempotente: $out2"
 
   # --force restaura un destino modificado
   echo "modificado" >> "$SMOKE/.claude/commands/sdd-spec.md"
@@ -426,7 +454,7 @@ if [ -x "$ROOT/install.sh" ]; then
   echo x > "$SMOKE/.claude/commands/sdd-viejo.md"
   echo x > "$SMOKE/.claude/commands/propio.md"
   out3="$(HOME="$SMOKE" "$ROOT/install.sh" --target claude 2>&1)"
-  printf '%s\n' "$out3" | grep -q "huérfano" && [ -f "$SMOKE/.claude/commands/sdd-viejo.md" ] \
+  printf '%s\n' "$out3" | grep -q "orphan" && [ -f "$SMOKE/.claude/commands/sdd-viejo.md" ] \
     && ok "huérfanos: avisa sin borrar" || fail "huérfanos: debería avisar sin borrar: $out3"
   HOME="$SMOKE" "$ROOT/install.sh" --target claude --prune --dry-run >/dev/null 2>&1
   [ -f "$SMOKE/.claude/commands/sdd-viejo.md" ] && ok "--prune --dry-run no borra" || fail "--prune --dry-run borró"
@@ -435,6 +463,13 @@ if [ -x "$ROOT/install.sh" ]; then
     ok "--prune borra huérfanos del toolkit"; else fail "--prune no borró los huérfanos"; fi
   [ -f "$SMOKE/.claude/commands/propio.md" ] && [ -f "$SMOKE/.claude/skills/otra-skill/SKILL.md" ] \
     && ok "--prune respeta lo ajeno" || fail "--prune borró archivos ajenos al toolkit"
+
+  # opencode respeta XDG_CONFIG_HOME
+  XDG="$(mktemp -d)"
+  HOME="$SMOKE" XDG_CONFIG_HOME="$XDG" "$ROOT/install.sh" --target opencode >/dev/null 2>&1
+  [ -f "$XDG/opencode/skills/sdd-flow/SKILL.md" ] && [ -f "$XDG/opencode/commands/sdd-spec.md" ] \
+    && ok "opencode instala bajo XDG_CONFIG_HOME" || fail "opencode ignoró XDG_CONFIG_HOME"
+  rm -rf "$XDG"
 
   rm -rf "$SMOKE"; trap - EXIT
 fi
