@@ -78,20 +78,22 @@ phase artifacts and `/sdd:docs` is not a ninth phase.
 
 ## On the toolkit's side (single source of truth)
 
-| What               | Path in `sdd-toolkit`                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| The 10 commands    | `plugins/sdd/commands/{constitution,spec,clarify,plan,tasks,implement,validate,change,docs,status}.md`                           |
-| Flow skill         | `plugins/sdd/skills/sdd-flow/SKILL.md`                                                                                           |
-| Phase templates    | `plugins/sdd/skills/sdd-flow/templates/`                                                                                         |
-| Status script      | `plugins/sdd/skills/sdd-flow/scripts/sdd-status.sh` (read-only report behind `/sdd:status`)                                      |
-| Spec-ID linter     | `plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh` (copy it into a project for CI)                                           |
-| Claude Code hook   | `plugins/sdd/claude-hooks/{hooks.json,spec-ids-hook.sh}` (plugin only; opt-in with `Spec IDs check: warn`)                       |
-| Documents skill    | `plugins/sdd/skills/sdd-documents/SKILL.md`                                                                                      |
-| Document templates | `plugins/sdd/skills/sdd-documents/templates/`                                                                                    |
-| Spec template      | `plugins/sdd/skills/spec-generator/spec-template.md` (separate, Apache-2.0)                                                      |
-| Installed as       | plugin: `/sdd:<phase>` · script: `~/.claude/{skills,commands}/` and `~/.config/opencode/{skills,commands}/` with a `sdd-` prefix |
+| What               | Path in `sdd-toolkit`                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The 10 commands    | `plugins/sdd/commands/{constitution,spec,clarify,plan,tasks,implement,validate,change,docs,status}.md`                                                                   |
+| Flow skill         | `plugins/sdd/skills/sdd-flow/SKILL.md`                                                                                                                                   |
+| Phase templates    | `plugins/sdd/skills/sdd-flow/templates/`                                                                                                                                 |
+| Status script      | `plugins/sdd/skills/sdd-flow/scripts/sdd-status.sh` (read-only report behind `/sdd:status`)                                                                              |
+| Spec-ID linter     | `plugins/sdd/skills/sdd-flow/scripts/lint-spec-ids.sh` (copy it into a project for CI)                                                                                   |
+| Claude Code hook   | `plugins/sdd/claude-hooks/{hooks.json,spec-ids-hook.sh}` (plugin only; opt-in with `Spec IDs check: warn`)                                                               |
+| Documents skill    | `plugins/sdd/skills/sdd-documents/SKILL.md`                                                                                                                              |
+| Document templates | `plugins/sdd/skills/sdd-documents/templates/`                                                                                                                            |
+| Spec template      | `plugins/sdd/skills/spec-generator/spec-template.md` (separate, Apache-2.0)                                                                                              |
+| Installed as       | plugin: `/sdd:<phase>` · script: `~/.claude/{skills,commands}/` and `~/.config/opencode/{skills,commands}/` (or under `$XDG_CONFIG_HOME/opencode/`) with a `sdd-` prefix |
 
 The newer templates (`roadmap.md`, `validation.md`, `CLAUDE.md`,
 `AGENTS-sdd-section.md`) are the toolkit's own work → MIT, outside `NOTICE`.
 Touching `spec-template.md` or `templates/{AGENTS,constitution}.md`
-(Apache-2.0) requires updating `NOTICE`.
+(Apache-2.0) requires updating `NOTICE`, and the copy of `NOTICE` and
+`LICENSE-APACHE` inside `plugins/sdd/` must stay identical to the root ones
+(the gate compares them).

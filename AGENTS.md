@@ -1,0 +1,33 @@
+# AGENTS.md — sdd-toolkit
+
+Spec-Driven Development toolkit: one source of truth in `plugins/sdd/`, shipped
+as a Claude Code plugin, a Copilot CLI plugin and an `install.sh` for opencode.
+Principles live in `docs/constitution.md`; the map of artifacts in
+`docs/artifacts.md`.
+
+## Commands
+
+- `bash tests/validate.sh` — quality gate (JSON, frontmatter, versions, fixtures, install smoke).
+- `claude plugin validate ./plugins/sdd --strict` — Claude manifest. Also a gate.
+- `bash tests/smoke-clients.sh` — real clients, local only; never in CI or in the gate.
+
+Both gate commands must pass before a task counts as closed.
+
+## Conventions
+
+- Edit only under `plugins/sdd/`; everything else is a copy or an example.
+  `LICENSE-APACHE` and `NOTICE` exist at the root and inside `plugins/sdd/`
+  and must stay identical (the gate compares them).
+- Prompts, commands, skills, docs and script output are in English; generated
+  spec content follows the target project's language.
+- No spec, task or ticket identifiers in code comments or in this file.
+
+## Release
+
+1. Bump the version in the four places the gate checks (both `plugin.json`
+   files and both entries of `.github/plugin/marketplace.json`).
+2. Add the `CHANGELOG.md` section and the `docs/roadmap.md` entry.
+3. Run both gate commands, then `bash tests/smoke-clients.sh`.
+4. Push `main` and wait for green CI.
+5. Annotated tag without `v`: `git tag -a X.Y.Z -m "X.Y.Z — <topic>"`, then push it.
+6. GitHub Release titled `X.Y.Z — <topic>` with What's new / Changed / Update.

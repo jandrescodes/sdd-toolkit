@@ -16,17 +16,17 @@ and a 60-second limit per call. A timeout or a login prompt is reported as
 "needs manual check" and does not count as a failure. A client that is not
 installed is skipped.
 
-| Client      | Check                                                                                                                              |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code | `claude plugin validate ./plugins/sdd --strict` passes                                                                             |
-| Copilot CLI | `copilot plugin install ./plugins/sdd` succeeds (the deprecation warning for direct installs is printed as a note, not a failure) |
-| Copilot CLI | `copilot plugin list` shows `sdd` at the manifest version                                                                          |
-| Copilot CLI | `copilot skill list` shows `sdd-flow`, `spec-generator`, `sdd-documents`                                                           |
-| Copilot CLI | the installed copy has no `hooks.json`, no `hooks/hooks.json`, and no `hooks` key in its `plugin.json`                             |
-| opencode    | `opencode debug paths` reports a config directory inside the temporary directory; otherwise the opencode checks abort before installing |
-| opencode    | `install.sh --target both` succeeds into the temporary home                                                                        |
-| opencode    | `opencode debug skill` lists each of the three skills exactly once                                                                 |
-| opencode    | the `sdd-*` command files in the config directory match the commands in the plugin                                                 |
+| Client      | Check                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | `claude plugin validate ./plugins/sdd --strict` passes                                                                                                        |
+| Copilot CLI | `copilot plugin install ./plugins/sdd` succeeds (the deprecation warning for direct installs is printed as a note, not a failure)                             |
+| Copilot CLI | `copilot plugin list` shows `sdd` at the manifest version                                                                                                     |
+| Copilot CLI | `copilot skill list` shows `sdd-flow`, `spec-generator`, `sdd-documents`                                                                                      |
+| Copilot CLI | the installed copy has no `hooks.json`, no `hooks/hooks.json`, and no `hooks` key in its `plugin.json`                                                        |
+| opencode    | `opencode debug paths` reports a config directory inside the temporary directory; otherwise the opencode checks abort before installing                       |
+| opencode    | `install.sh --target both` succeeds into the temporary home                                                                                                   |
+| opencode    | `opencode debug skill` lists each of the three skills exactly once (opencode 1.x only; "needs manual check" where the subcommand no longer exists)            |
+| opencode    | the `sdd-*` command files in the config directory match the commands in the plugin                                                                            |
 | All         | after each client, nothing changed under its real install locations (`~/.claude/{skills,commands,plugins,settings.json}`, `~/.copilot`, `~/.config/opencode`) |
 
 The guard on the opencode path was exercised by forcing `XDG_CONFIG_HOME` to a
@@ -39,8 +39,14 @@ Known limits:
 - The real-home check looks at the install locations listed above, not at the
   whole `~/.claude`: an open Claude Code session writes transcripts there and
   would fail the run every time.
-- The 60-second timeout and the "needs manual check" paths have not been
-  triggered against a real client.
+- The 60-second timeout and the "needs manual check" paths were exercised
+  only with fake clients (a `claude` that prints "Please log in", a `copilot`
+  whose `plugin install` sleeps 70 s) on a restricted `PATH`, not with a real
+  client.
+- opencode 2.4.2 no longer has `opencode debug skill`, which the skill-listing
+  check used (1.18.34 had it). The script reports that check as "needs manual
+  check" when the subcommand is unknown; the install and command-file checks
+  still run.
 - Copilot CLI 1.0.117 renamed the installed copy's folder from
   `installed-plugins/_direct/sdd` to `sdd-<hash>`; the script looks for both.
   The layout is not a documented interface, so a future change will show up
@@ -79,21 +85,25 @@ results table.
 
 ## Results
 
-| Date       | Client                       | Check                           | Result                                                                  |
-| ---------- | ---------------------------- | ------------------------------- | ----------------------------------------------------------------------- |
-| 2026-11-28 | Claude Code 2.1.332          | offline (`smoke-clients.sh`)    | pass                                                                    |
-| 2026-11-28 | Copilot CLI 1.0.105          | offline (`smoke-clients.sh`)    | pass (direct-install deprecation warning noted)                         |
-| 2026-11-28 | opencode 1.18.34             | offline (`smoke-clients.sh`)    | pass                                                                    |
-| 2026-11-28 | Copilot CLI 1.0.117          | offline (`smoke-clients.sh`)    | pass after the folder-name fix (16 passed, 0 failed)                    |
-| 2026-11-28 | opencode 1.18.34             | guard with config path outside  | pass (aborted before installing, exit 1)                                |
-| 2026-11-28 | Claude Code 2.1.332 | manual 1: `sdd-flow` trigger    | pass (`claude -p`: "start a project with SDD" selected `sdd:sdd-flow`) |
-| 2026-11-28 | Claude Code 2.1.332 | manual 2: `/sdd:status`         | pass (`claude -p`: report ended in `Next: /sdd:constitution`) |
-| 2026-11-28 | Claude Code 2.1.332 | manual 3: hook with `warn`      | pass (agent received `a.sh:1: FR-3` after the Write) |
-| 2026-11-28 | Claude Code 2.1.332 | manual 4: hook with `off`       | pass (no feedback after the same Write) |
-| 2026-11-28 | opencode 1.18.34 | manual 5: `/sdd-status`         | needs manual check (command ran, but the script was not in the install paths it looks in; install with `install.sh --target opencode` and retry) |
-| 2026-11-28 | opencode 1.18.34 | manual 6: `sdd-flow` trigger    | needs manual check (model call failed: "This API key has expired") |
-| 2026-11-28 | Copilot CLI 1.0.105 | manual 7: status by request     | pass (`copilot -p --plugin-dir`: `sdd-flow` loaded; reported phase 1 and `/sdd:constitution`) |
-| 2026-11-28 | Copilot CLI 1.0.105 | manual 8: no hook fires         | pass (`copilot -p --plugin-dir`: the file was written and no hook feedback arrived) |
+| Date       | Client                      | Check                          | Result                                                                                                                                           |
+| ---------- | --------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-28 | Claude Code 2.1.332         | offline (`smoke-clients.sh`)   | pass                                                                                                                                             |
+| 2026-11-28 | Copilot CLI 1.0.105         | offline (`smoke-clients.sh`)   | pass (direct-install deprecation warning noted)                                                                                                  |
+| 2026-11-28 | opencode 1.18.34            | offline (`smoke-clients.sh`)   | pass                                                                                                                                             |
+| 2026-11-28 | Copilot CLI 1.0.117         | offline (`smoke-clients.sh`)   | pass after the folder-name fix (16 passed, 0 failed)                                                                                             |
+| 2026-11-28 | opencode 1.18.34            | guard with config path outside | pass (aborted before installing, exit 1)                                                                                                         |
+| 2026-11-29 | Claude Code 2.1.332         | offline (`smoke-clients.sh`)   | pass (0.7.1)                                                                                                                                     |
+| 2026-11-29 | Copilot CLI 1.0.117         | offline (`smoke-clients.sh`)   | pass; the installed copy carries `NOTICE` and `LICENSE-APACHE`                                                                                   |
+| 2026-11-29 | opencode 2.4.2              | offline (`smoke-clients.sh`)   | install and 10 command files pass; skill listing needs a manual check (`debug skill` removed)                                                    |
+| 2026-11-29 | fake `claude` and `copilot` | timeout and login paths        | pass (both reported as needs manual check, exit 0)                                                                                               |
+| 2026-11-28 | Claude Code 2.1.332         | manual 1: `sdd-flow` trigger   | pass (`claude -p`: "start a project with SDD" selected `sdd:sdd-flow`)                                                                           |
+| 2026-11-28 | Claude Code 2.1.332         | manual 2: `/sdd:status`        | pass (`claude -p`: report ended in `Next: /sdd:constitution`)                                                                                    |
+| 2026-11-28 | Claude Code 2.1.332         | manual 3: hook with `warn`     | pass (agent received `a.sh:1: FR-3` after the Write)                                                                                             |
+| 2026-11-28 | Claude Code 2.1.332         | manual 4: hook with `off`      | pass (no feedback after the same Write)                                                                                                          |
+| 2026-11-28 | opencode 1.18.34            | manual 5: `/sdd-status`        | needs manual check (command ran, but the script was not in the install paths it looks in; install with `install.sh --target opencode` and retry) |
+| 2026-11-28 | opencode 1.18.34            | manual 6: `sdd-flow` trigger   | needs manual check (model call failed: "This API key has expired")                                                                               |
+| 2026-11-28 | Copilot CLI 1.0.105         | manual 7: status by request    | pass (`copilot -p --plugin-dir`: `sdd-flow` loaded; reported phase 1 and `/sdd:constitution`)                                                    |
+| 2026-11-28 | Copilot CLI 1.0.105         | manual 8: no hook fires        | pass (`copilot -p --plugin-dir`: the file was written and no hook feedback arrived)                                                              |
 
 The manual checks were run non-interactively (`claude -p`, `copilot -p
 --plugin-dir`, `opencode run`) in a throwaway repo. Points 5 and 6 need a
