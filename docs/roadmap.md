@@ -48,6 +48,11 @@ Each Done / Next entry links the feature's folder.
    real clients.
    → `specs/004-verifiable-toolkit/`
 
+9. **Patch 0.7.1** — Apache notices inside the plugin folder, English
+   `install.sh` with `XDG_CONFIG_HOME`, root `AGENTS.md` with the release
+   checklist, a real `Edit` payload for the hook tests.
+   → `CHANGELOG.md`
+
 ## Next 🔜
 
 _No feature in progress — maintenance on top of the current release._

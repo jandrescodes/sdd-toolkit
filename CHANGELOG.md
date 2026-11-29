@@ -3,7 +3,47 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Semantic versioning. The canonical version lives in
 `plugins/sdd/.claude-plugin/plugin.json`; every release carries a git tag
-**without the `v` prefix** (`0.1.0`, `0.2.0`, …).
+**without the `v` prefix** (`0.1.0`, `0.2.0`, …); annotated from 0.7.1 on.
+
+## [0.7.1] - 2026-11-29
+
+Patch: the plugin installs now carry the Apache-2.0 notices, plus fixes from a
+review of the whole repo.
+
+### Fixed
+
+- `plugins/sdd/` now contains `LICENSE-APACHE` and `NOTICE`. Claude Code and
+  Copilot CLI install only the plugin folder, so they redistributed four
+  Apache-2.0 files without the notice. `tests/validate.sh` fails if the copies
+  differ from the root ones.
+- `install.sh` prints in English, as the rest of the toolkit does, and writes
+  opencode files under `$XDG_CONFIG_HOME/opencode` when that variable is set.
+  `/sdd:status` and the `sdd-flow` skill list that location.
+- `/sdd:validate` states that an FR marked `NOT COVERED` or `FAIL` means the
+  spec is not fulfilled, unless the user accepts the gap and the verdict names
+  it.
+- `sdd-flow` no longer calls `/sdd:docs` the ninth command and mentions
+  `/sdd:status` in its description. README: the `assets/` line sits in the
+  repo tree and the self-hosting note no longer cites only one spec.
+- `tests/validate.sh` validates the status output with `node` when `python3` is
+  missing, and ignores an inherited `XDG_CONFIG_HOME` in the install smoke.
+
+- `tests/smoke-clients.sh` reports the opencode skill listing as "needs manual
+  check" when `opencode debug skill` does not exist (opencode 2.x removed it)
+  instead of failing the run.
+
+### Added
+
+- `AGENTS.md` and `CLAUDE.md` at the repo root, with the commands and the
+  release checklist (including `claude plugin validate --strict`, the smoke
+  test and an annotated tag).
+- A real `Edit` payload for the hook tests (`post-edit-with-id.json`), with a
+  mutation check.
+
+### Changed
+
+- Spec 004: the timeout and login paths of `tests/smoke-clients.sh` were
+  exercised with fake clients; the validation report now covers every FR.
 
 ## [0.7.0] - 2026-11-28
 
@@ -313,7 +353,10 @@ First version of the toolkit. Tag on `64ebc84`.
 - **README**: claimed the plugin leaves commands as `/sdd-*`; fixed to
   `/sdd:<phase>`. Added a warning against mixing plugin + script.
 
-[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.1...HEAD
+[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.1...HEAD
+[0.7.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.0...0.7.1
+[0.7.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.2...0.7.0
+[0.6.2]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.1...0.6.2
 [0.6.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.0...0.6.1
 [0.6.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.5.0...0.6.0
 [0.5.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.4.0...0.5.0
