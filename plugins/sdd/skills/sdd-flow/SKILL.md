@@ -1,6 +1,6 @@
 ---
 name: sdd-flow
-description: Use this skill when the user wants to start or drive a project with Spec-Driven Development (SDD) — in any language they ask in ("start a project with SDD", "spec-driven flow", "do it phase by phase with a spec", "empezar con SDD", "flujo spec-driven"). Explains the 8 phases, which artifact each one leaves, and which slash command runs it, plus the cross-cutting `/sdd:docs` command, and brings the base templates to copy into the project.
+description: Use this skill when the user wants to start or drive a project with Spec-Driven Development (SDD) — in any language they ask in ("start a project with SDD", "spec-driven flow", "do it phase by phase with a spec", "empezar con SDD", "flujo spec-driven"). Explains the 8 phases, which artifact each one leaves, and which slash command runs it, plus the cross-cutting `/sdd:docs` and `/sdd:status` commands, and brings the base templates to copy into the project.
 ---
 
 # Spec-Driven Development (SDD)
@@ -33,9 +33,9 @@ templates, and who touches what: the toolkit's `docs/artifacts.md`.
 
 ## Documents on top of the phases
 
-The flow stays at 8 phases. Alongside them there is a ninth **command**,
+The flow stays at 8 phases. Alongside them there is one more **command**,
 `/sdd:docs <prd|trd|acceptance|changes|delivery|schema|flow|ux> [feature]` (`/sdd-docs` with
-the install script), which is cross-cutting, not a phase. It runs the
+the install script), which is cross-cutting, not a phase (`/sdd:status`, below, is the other). It runs the
 `sdd-documents` skill, which derives a PRD, TRD, acceptance record, scope
 change log, delivery package, schema document, app flow, or UX brief from the existing artifacts after you approve
 a proposal. Without the command (Copilot CLI), ask for the document in plain
@@ -52,7 +52,7 @@ language and the skill does the same.
 - `flow` and `ux` are internal documents: generated from the specs and the
   constitution with no `lite` gate (the proposal still needs your approval
   before anything is written). Gaps are left as `TODO: provide
-  <what>`, never invented, and everything under `## Notes (hand-written)` is
+<what>`, never invented, and everything under `## Notes (hand-written)` is
   kept.
 
 ## Status

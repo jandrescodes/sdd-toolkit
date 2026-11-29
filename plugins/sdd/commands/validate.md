@@ -19,6 +19,9 @@ Spec: $ARGUMENTS (if empty, use the most recent active spec in `specs/`).
 3. List separately the FRs with no associated verification.
 4. Check the spec's completion criteria one by one.
 5. **Final verdict**: is the spec fulfilled? If not, exactly what's missing.
+   An FR marked `NOT COVERED` or `FAIL` means **not fulfilled**, unless the
+   user explicitly accepts the gap: then the verdict may say fulfilled, and
+   it must name that FR and the accepted deviation.
 6. **Update the roadmap** (`docs/roadmap.md`) for this spec's folder. Do it
    without asking, and carry the outcome into `validation.md` (step 8):
    - Verdict not fulfilled → leave the roadmap untouched.
