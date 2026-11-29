@@ -6,6 +6,7 @@
 #
 # claude   → ~/.claude/skills/            + ~/.claude/commands/
 # opencode → ~/.config/opencode/skills/   + ~/.config/opencode/commands/
+#            (o $XDG_CONFIG_HOME/opencode/..., como hace opencode)
 #
 # Los commands del plugin no llevan prefijo (el plugin los expone como
 # `/sdd:<fase>`). Al instalarlos sueltos en un directorio plano, este script
@@ -15,6 +16,7 @@ set -eu
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_SKILLS="$ROOT/plugins/sdd/skills"
 SRC_COMMANDS="$ROOT/plugins/sdd/commands"
+OPENCODE_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/opencode"
 
 TARGET=""
 DRY_RUN=0
@@ -23,15 +25,16 @@ PRUNE=0
 
 usage() {
   cat >&2 <<'EOF'
-Uso: ./install.sh --target claude|opencode|both [--dry-run] [--force] [--prune]
+Usage: ./install.sh --target claude|opencode|both [--dry-run] [--force] [--prune]
 
   claude    ~/.claude/skills/            + ~/.claude/commands/
   opencode  ~/.config/opencode/skills/   + ~/.config/opencode/commands/
-  both      ambos
+            (under $XDG_CONFIG_HOME/opencode/ when that variable is set)
+  both      both
 
-  --dry-run  muestra qué copiaría sin escribir
-  --force    sobrescribe archivos de destino que difieren del origen
-  --prune    borra del destino los archivos del toolkit que ya no existen en el origen
+  --dry-run  show what would be copied without writing
+  --force    overwrite destination files that differ from the source
+  --prune    delete toolkit files in the destination that no longer exist in the source
 EOF
   exit 1
 }
@@ -39,20 +42,20 @@ EOF
 while [ $# -gt 0 ]; do
   case "$1" in
     --target)
-      if [ $# -lt 2 ]; then echo "--target necesita un valor." >&2; usage; fi
+      if [ $# -lt 2 ]; then echo "--target needs a value." >&2; usage; fi
       TARGET="$2"; shift 2 ;;
     --target=*) TARGET="${1#*=}"; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --force) FORCE=1; shift ;;
     --prune) PRUNE=1; shift ;;
     -h|--help) usage ;;
-    *) echo "Argumento no reconocido: $1" >&2; usage ;;
+    *) echo "Unknown argument: $1" >&2; usage ;;
   esac
 done
 
 case "$TARGET" in
   claude|opencode|both) ;;
-  *) echo "Falta --target válido (claude|opencode|both)." >&2; usage ;;
+  *) echo "Missing a valid --target (claude|opencode|both)." >&2; usage ;;
 esac
 
 changed=0
@@ -64,11 +67,11 @@ copy_file() {
     return 0
   fi
   if [ -f "$target" ] && [ "$FORCE" -eq 0 ]; then
-    echo "  omito (difiere, usa --force): ${target/#$HOME/\~}"
+    echo "  skipped (differs, use --force): ${target/#$HOME/\~}"
     return 0
   fi
   if [ "$DRY_RUN" -eq 1 ]; then
-    echo "  copiaría: ${target/#$HOME/\~}"
+    echo "  would copy: ${target/#$HOME/\~}"
   else
     mkdir -p "$(dirname "$target")"
     cp "$f" "$target"
@@ -139,12 +142,12 @@ prune_tree() {
 
 prune_file() {
   if [ "$PRUNE" -eq 0 ]; then
-    echo "  huérfano (usa --prune): ${1/#$HOME/\~}"
+    echo "  orphan (use --prune): ${1/#$HOME/\~}"
   elif [ "$DRY_RUN" -eq 1 ]; then
-    echo "  borraría: ${1/#$HOME/\~}"
+    echo "  would delete: ${1/#$HOME/\~}"
   else
     rm -- "$1"
-    echo "  borrado: ${1/#$HOME/\~}"
+    echo "  deleted: ${1/#$HOME/\~}"
   fi
 }
 
@@ -159,11 +162,11 @@ install_claude() {
 
 install_opencode() {
   echo "opencode:"
-  copy_tree "$SRC_SKILLS" "$HOME/.config/opencode/skills"
-  copy_apache_notices "$HOME/.config/opencode/skills"
-  copy_tree "$SRC_COMMANDS" "$HOME/.config/opencode/commands" "sdd-"
-  prune_tree "$SRC_SKILLS" "$HOME/.config/opencode/skills"
-  prune_tree "$SRC_COMMANDS" "$HOME/.config/opencode/commands" "sdd-"
+  copy_tree "$SRC_SKILLS" "$OPENCODE_DIR/skills"
+  copy_apache_notices "$OPENCODE_DIR/skills"
+  copy_tree "$SRC_COMMANDS" "$OPENCODE_DIR/commands" "sdd-"
+  prune_tree "$SRC_SKILLS" "$OPENCODE_DIR/skills"
+  prune_tree "$SRC_COMMANDS" "$OPENCODE_DIR/commands" "sdd-"
 }
 
 if [ "$TARGET" = "claude" ] || [ "$TARGET" = "both" ]; then install_claude; fi
@@ -171,9 +174,9 @@ if [ "$TARGET" = "opencode" ] || [ "$TARGET" = "both" ]; then install_opencode; 
 
 echo
 if [ "$DRY_RUN" -eq 1 ]; then
-  echo "dry-run: $changed archivo(s) se copiarían."
+  echo "dry-run: $changed file(s) would be copied."
 elif [ "$changed" -eq 0 ]; then
-  echo "Sin cambios (ya estaba al día)."
+  echo "No changes (already up to date)."
 else
-  echo "Listo: $changed archivo(s)."
+  echo "Done: $changed file(s)."
 fi

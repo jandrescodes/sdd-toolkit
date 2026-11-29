@@ -13,10 +13,12 @@ is not closed).
    `bash <path> $ARGUMENTS`. Use the first path that exists:
    - `${CLAUDE_PLUGIN_ROOT}/skills/sdd-flow/scripts/sdd-status.sh` (plugin)
    - `~/.claude/skills/sdd-flow/scripts/sdd-status.sh` (script install)
-   - `~/.config/opencode/skills/sdd-flow/scripts/sdd-status.sh` (script install)
+   - `~/.config/opencode/skills/sdd-flow/scripts/sdd-status.sh` (script install;
+     under `$XDG_CONFIG_HOME/opencode/` if that variable is set)
 
    Always call it as `bash <path>`: the executable bit is not kept when the
    install script copies it.
+
 2. Show the output as is. Its last line is `Next: <command> [argument]`:
    render it with this client's prefix, `/sdd:` if you were invoked as
    `/sdd:status` or `/sdd-` if as `/sdd-status` (for example `Next: implement 3`

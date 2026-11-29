@@ -69,7 +69,8 @@ project root as `bash <path> [spec]`; the first path that exists is:
 
 - Plugin: `scripts/sdd-status.sh` inside the `sdd` plugin's `sdd-flow` skill.
 - Script install: `~/.claude/skills/sdd-flow/scripts/sdd-status.sh` or
-  `~/.config/opencode/skills/sdd-flow/scripts/sdd-status.sh`.
+  `~/.config/opencode/skills/sdd-flow/scripts/sdd-status.sh` (under
+  `$XDG_CONFIG_HOME/opencode/` if that variable is set).
 
 If it can't run, apply the same rules to the files and say so:
 
