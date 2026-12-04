@@ -5,6 +5,39 @@ Semantic versioning. The canonical version lives in
 `plugins/sdd/.claude-plugin/plugin.json`; every release carries a git tag
 **without the `v` prefix** (`0.1.0`, `0.2.0`, …); annotated from 0.7.1 on.
 
+## [0.8.0] - 2026-12-04
+
+The toolkit can now inventory the external skills your clients can see and
+propose which ones this project should use.
+
+### Added
+
+- `/sdd:skills` (`/sdd-skills` with the script): read-only inventory of the
+  skills visible to Claude Code, opencode and Copilot CLI (user, project and
+  plugin skills), with `disabled` flags for Claude plugins. It proposes `use`,
+  `on demand` or `ignore` for each one, citing the constitution, `AGENTS.md` or
+  the active spec, and writes `docs/skills.md` only after an explicit yes. The
+  hand-written notes section is kept on refresh, and an unchanged proposal is
+  reported as up to date.
+- `scripts/sdd-skills.sh` in the `sdd-flow` skill (bash 3.2 and POSIX `awk`):
+  reads only skill frontmatter and the plugin manifests of each client, prints
+  no absolute path and no settings, and never fails the run: what it cannot
+  read is reported as a notice.
+- `plugins/sdd/README.md`: README for the marketplace listing, with the install
+  line for each client.
+- `tests/validate.sh` checks the inventory against fake homes in
+  `tests/fixtures/skills/` (full, empty and broken), with no-leak and no-write
+  checks and mutation checks of the script.
+
+### Changed
+
+- `sdd-flow` gains a "Skills inventory" section and the AGENTS template names
+  `/sdd:skills` as the third cross-cutting command. The root README and
+  `docs/artifacts.md` count 11 commands.
+- `docs/smoke-test.md` records the opencode 2.4.2 manual checks, the
+  `/sdd:skills` runs on the three clients and a full gate run in a bash 3.2
+  container.
+
 ## [0.7.1] - 2026-11-29
 
 Patch: the plugin installs now carry the Apache-2.0 notices, plus fixes from a
@@ -27,7 +60,6 @@ review of the whole repo.
   repo tree and the self-hosting note no longer cites only one spec.
 - `tests/validate.sh` validates the status output with `node` when `python3` is
   missing, and ignores an inherited `XDG_CONFIG_HOME` in the install smoke.
-
 - `tests/smoke-clients.sh` reports the opencode skill listing as "needs manual
   check" when `opencode debug skill` does not exist (opencode 2.x removed it)
   instead of failing the run.
@@ -353,7 +385,8 @@ First version of the toolkit. Tag on `64ebc84`.
 - **README**: claimed the plugin leaves commands as `/sdd-*`; fixed to
   `/sdd:<phase>`. Added a warning against mixing plugin + script.
 
-[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.1...HEAD
+[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.0...HEAD
+[0.8.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.1...0.8.0
 [0.7.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.2...0.7.0
 [0.6.2]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.1...0.6.2
