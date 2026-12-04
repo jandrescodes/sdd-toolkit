@@ -4,3 +4,4 @@
 scratch/
 .claude/
 deliverables/
+!tests/fixtures/skills/**/.claude/

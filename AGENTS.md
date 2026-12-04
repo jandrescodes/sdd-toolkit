@@ -21,6 +21,10 @@ Both gate commands must pass before a task counts as closed.
 - Prompts, commands, skills, docs and script output are in English; generated
   spec content follows the target project's language.
 - No spec, task or ticket identifiers in code comments or in this file.
+- Fixtures that hold absolute paths (client manifests) write `__HOME__` and
+  `__PROJECT__`; the gate copies them to a temporary directory and substitutes
+  the real paths there. The `.gitignore` keeps `tests/fixtures/skills/**/.claude/`
+  tracked even though `.claude/` is ignored elsewhere.
 
 ## Release
 

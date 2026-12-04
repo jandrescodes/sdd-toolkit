@@ -1,0 +1,10 @@
+{
+  "model": "fixture",
+  "enabledPlugins": {
+    "plug-user@market": true,
+    "plug-here@market": true,
+    "plug-other@market": true,
+    "plug-off@market": false,
+    "sdd@market": true
+  }
+}

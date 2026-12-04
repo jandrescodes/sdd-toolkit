@@ -349,6 +349,107 @@ grep -qF '## Status' "$PLUGIN/skills/sdd-flow/SKILL.md" && grep -qF 'sdd-status.
   && grep -qF "If it can't run" "$PLUGIN/skills/sdd-flow/SKILL.md" \
   && ok "sdd-flow/SKILL.md: sección Status con script y alternativa" || fail "sdd-flow/SKILL.md: falta la sección Status (script y alternativa)"
 
+# El comando skills y la sección "Skills inventory" de sdd-flow citan el script, sus rutas y la alternativa.
+for path in 'skills/sdd-flow/scripts/sdd-skills.sh' '~/.claude/skills/sdd-flow/scripts/sdd-skills.sh' '~/.config/opencode/skills/sdd-flow/scripts/sdd-skills.sh'; do
+  grep -qF "$path" "$PLUGIN/commands/skills.md" \
+    && ok "skills.md cita $path" || fail "skills.md no cita $path"
+done
+# La sección se extrae sola: "If it can't run" ya existe en la sección Status y no debe valer por ella.
+skills_section_ok() {
+  local sec
+  sec="$(awk '/^## /{on = ($0 == "## Skills inventory")} on' "$1")"
+  [ -n "$sec" ] || return 1
+  local needle
+  for needle in 'sdd-skills.sh' '~/.claude/skills/sdd-flow/scripts/sdd-skills.sh' '~/.config/opencode/skills/sdd-flow/scripts/sdd-skills.sh' \
+                "If it can't run" 'explicit' 'templates/skills.md' 'Date:'; do
+    printf '%s\n' "$sec" | grep -qF -- "$needle" || return 1
+  done
+}
+SKILLFLOW="$PLUGIN/skills/sdd-flow/SKILL.md"
+skills_section_ok "$SKILLFLOW" \
+  && ok "sdd-flow/SKILL.md: sección Skills inventory con script, rutas, alternativa y aprobación" \
+  || fail "sdd-flow/SKILL.md: falta la sección Skills inventory (script, rutas, alternativa y aprobación)"
+# La puerta no es vacua: sin la sección, la misma comprobación debe fallar.
+SKT="$(mktemp -d)"
+awk '/^## /{skip = ($0 == "## Skills inventory")} !skip' "$SKILLFLOW" > "$SKT/SKILL.md"
+if ! cmp -s "$SKILLFLOW" "$SKT/SKILL.md" && ! skills_section_ok "$SKT/SKILL.md"; then
+  ok "mutación: sin la sección Skills inventory la comprobación falla"; else fail "mutación: quitar la sección Skills inventory no se detectó"; fi
+rm -rf "$SKT"
+frontmatter_value "$SKILLFLOW" description | grep -qF '/sdd:skills' \
+  && ok "sdd-flow/SKILL.md: la descripción menciona /sdd:skills" || fail "sdd-flow/SKILL.md: la descripción no menciona /sdd:skills"
+grep -qF '/sdd:skills' "$PLUGIN/skills/sdd-flow/templates/AGENTS-sdd-section.md" \
+  && ok "AGENTS-sdd-section.md menciona /sdd:skills" || fail "AGENTS-sdd-section.md no menciona /sdd:skills"
+# Los READMEs y el mapa de artefactos conocen el comando y el recuento de comandos.
+for doc in README.md plugins/sdd/README.md; do
+  grep -qF '/sdd:skills' "$ROOT/$doc" \
+    && ok "$doc menciona el comando skills" || fail "$doc no menciona el comando skills"
+done
+grep -qF 'The 11 commands' "$ROOT/docs/artifacts.md" && grep -qF 'docs/skills.md' "$ROOT/docs/artifacts.md" \
+  && grep -qF 'sdd-skills.sh' "$ROOT/docs/artifacts.md" \
+  && ok "docs/artifacts.md: 11 comandos, docs/skills.md y sdd-skills.sh" || fail "docs/artifacts.md: falta el recuento de 11, docs/skills.md o sdd-skills.sh"
+grep -qF 'the 10' "$ROOT/README.md" && fail "README.md sigue diciendo 'the 10' comandos" || ok "README.md: sin el recuento antiguo de comandos"
+
+echo "→ Inventario de skills (sdd-skills.sh)"
+SKILLS="$PLUGIN/skills/sdd-flow/scripts/sdd-skills.sh"
+KFIX="$ROOT/tests/fixtures/skills"
+if [ -f "$SKILLS" ] && [ -d "$KFIX" ]; then
+  # Los manifiestos de los fixtures llevan rutas absolutas: se copian a un directorio
+  # temporal y __HOME__ / __PROJECT__ se sustituyen ahí. Nunca se toca el HOME real.
+  KT="$(cd "$(mktemp -d)" && pwd -P)"
+  for h in home-full home-empty home-broken; do cp -R "$KFIX/$h" "$KT/$h"; done
+  cp -R "$KFIX/project" "$KT/project"; mkdir "$KT/blank"
+  grep -rl -e __HOME__ -e __PROJECT__ "$KT" | while read -r f; do
+    sed "s#__HOME__#$KT/home-full#g; s#__PROJECT__#$KT/project#g" "$f" > "$f.new" && mv "$f.new" "$f"
+  done
+  skills_snap() {
+    (cd "$KT" && { find home-full home-empty home-broken project blank | sort
+                   find home-full home-empty home-broken project -type f -exec cksum {} + | sort; })
+  }
+  ksnap0="$(skills_snap)"
+  # skills_case <home> <directorio de trabajo> [script]: salida del script con ese HOME
+  skills_case() {
+    (cd "$2" && HOME="$1" XDG_CONFIG_HOME= bash "${3:-$SKILLS}" 2>&1)
+  }
+  skills_case "$KT/home-full" "$KT/project" >/dev/null; krc=$?
+  [ "$krc" = 0 ] && ok "skills: sale 0 con un inventario completo" || fail "skills: salió $krc con un inventario completo"
+  kout="$(skills_case "$KT/home-full" "$KT/project")"
+  [ "$kout" = "$(cat "$KFIX/expected.txt" 2>/dev/null)" ] \
+    && ok "skills: el inventario completo coincide con expected.txt" || fail "skills: el inventario completo difiere de expected.txt"
+  [ "$(skills_case "$KT/home-empty" "$KT/blank")" = "$(cat "$KFIX/expected-empty.txt" 2>/dev/null)" ] \
+    && ok "skills: el home vacío coincide con expected-empty.txt" || fail "skills: el home vacío difiere de expected-empty.txt"
+  [ "$(skills_case "$KT/home-broken" "$KT/blank")" = "$(cat "$KFIX/expected-broken.txt" 2>/dev/null)" ] \
+    && ok "skills: los manifiestos rotos coinciden con expected-broken.txt" || fail "skills: los manifiestos rotos difieren de expected-broken.txt"
+  # Nada de rutas absolutas ni de datos que no son del inventario.
+  printf '%s\n' "$kout" | grep -q '^/' && fail "skills: una línea empieza por /" || ok "skills: ninguna línea empieza por /"
+  for leak in "$KT" other-app projectPath installPath cache_path FAKE-SECRET fixture-user; do
+    printf '%s\n' "$kout" | grep -qF -- "$leak" && fail "skills: la salida contiene '$leak'" || ok "skills: la salida no contiene '$leak'"
+  done
+  # El script no escribe nada: la instantánea se tomó antes de la primera ejecución y se compara tras todas.
+  [ "$(skills_snap)" = "$ksnap0" ] && ok "skills: no escribe archivos ni cambia contenido" || fail "skills: modificó los homes o el proyecto"
+  # Mutaciones: un script roto de forma controlada debe dejar de coincidir con lo esperado.
+  skills_mutant() { # nombre expresión-sed: crea $KT/mut-<nombre>.sh; falla si sed no cambió nada
+    sed "$2" "$SKILLS" > "$KT/mut-$1.sh"
+    ! cmp -s "$SKILLS" "$KT/mut-$1.sh"
+  }
+  if skills_mutant ambito 's#project|local) \[ "\$p_ppath" = "\$project_dir" \] || continue ;;#project|local) ;;#'; then
+    [ "$(skills_case "$KT/home-full" "$KT/project" "$KT/mut-ambito.sh")" != "$(cat "$KFIX/expected.txt")" ] \
+      && ok "mutación: sin el filtro de ámbito el inventario deja de coincidir" || fail "mutación: quitar el filtro de ámbito no se detectó"
+  else fail "mutación: el filtro de ámbito no se pudo quitar (¿cambió el script?)"; fi
+  if skills_mutant toolkit 's#case "\$name" in sdd-flow|spec-generator|sdd-documents) continue ;; esac#:#'; then
+    [ "$(skills_case "$KT/home-full" "$KT/project" "$KT/mut-toolkit.sh")" != "$(cat "$KFIX/expected.txt")" ] \
+      && ok "mutación: sin la exclusión del toolkit el inventario deja de coincidir" || fail "mutación: quitar la exclusión del toolkit no se detectó"
+  else fail "mutación: la exclusión del toolkit no se pudo quitar (¿cambió el script?)"; fi
+  if skills_mutant escritura 's#^project_dir="\$(pwd -P)"#&; : > "$home_dir/.claude/skills/.escrito"#'; then
+    ksnap="$(skills_snap)"
+    skills_case "$KT/home-full" "$KT/project" "$KT/mut-escritura.sh" >/dev/null
+    [ "$(skills_snap)" != "$ksnap" ] \
+      && ok "mutación: un script que escribe en el home se detecta" || fail "mutación: la escritura en el home no se detectó"
+  else fail "mutación: la escritura no se pudo añadir (¿cambió el script?)"; fi
+  rm -rf "$KT"
+else
+  fail "falta $SKILLS o tests/fixtures/skills"
+fi
+
 echo "→ Prueba de humo de clientes (solo sintaxis)"
 # El script real necesita los CLIs y se ejecuta a mano; la puerta solo comprueba que parsea.
 if [ -f "$ROOT/tests/smoke-clients.sh" ]; then
@@ -429,7 +530,9 @@ if [ -x "$ROOT/install.sh" ]; then
     "$SMOKE/.config/opencode/skills/spec-generator/LICENSE-APACHE" \
     "$SMOKE/.config/opencode/skills/spec-generator/NOTICE" \
     "$SMOKE/.claude/skills/sdd-flow/LICENSE-APACHE" \
-    "$SMOKE/.claude/skills/sdd-flow/NOTICE"; do
+    "$SMOKE/.claude/skills/sdd-flow/NOTICE" \
+    "$SMOKE/.claude/skills/sdd-flow/scripts/sdd-skills.sh" \
+    "$SMOKE/.config/opencode/skills/sdd-flow/scripts/sdd-skills.sh"; do
     [ -f "$d" ] && ok "existe ${d#$SMOKE/}" || fail "falta ${d#$SMOKE/}"
   done
   [ -f "$SMOKE/.claude/commands/spec.md" ] && fail "command sin prefijo en destino plano" || ok "commands prefijados (sin spec.md suelto)"

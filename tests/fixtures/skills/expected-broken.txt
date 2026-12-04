@@ -1,0 +1,8 @@
+claude	claude:user	ok-skill	A valid skill next to broken manifests.	
+! could not parse: claude:plugins
+! could not parse: copilot:plugins
+! not found: copilot:user
+! not found: opencode:user
+! not found: project:claude
+! not found: project:copilot
+! not found: project:opencode

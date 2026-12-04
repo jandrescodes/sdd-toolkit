@@ -1,0 +1,62 @@
+// User settings belong in settings.json.
+// This file is managed automatically.
+{
+  "firstLaunchAt": "2026-01-01T00:00:00.000Z",
+  "lastLoggedInUser": {
+    "host": "https://github.com",
+    "login": "fixture-user"
+  },
+  "installedPlugins": [
+    {
+      "name": "sdd",
+      "marketplace": "",
+      "version": "0.7.1",
+      "installed_at": "2026-01-01T00:00:00.000000000Z",
+      "cache_path": "__HOME__/.copilot/installed-plugins/_direct/sdd-6ac73537",
+      "installed_source": {
+        "source": "local",
+        "path": "__HOME__/projects/sdd"
+      },
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "name": "nested-sdd",
+        "path": "__HOME__/projects/sdd"
+      }
+    },
+    {
+      "name": "copilot-plug",
+      "marketplace": "",
+      "version": "1.2.0",
+      "installed_at": "2026-01-01T00:00:00.000000000Z",
+      "cache_path": "__HOME__/.copilot/installed-plugins/_direct/copilot-plug-abc12345",
+      "installed_source": {
+        "source": "local",
+        "path": "__HOME__/projects/copilot-plug"
+      },
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "name": "nested-copilot-plug",
+        "path": "__HOME__/projects/copilot-plug"
+      }
+    },
+    {
+      "name": "copilot-off",
+      "marketplace": "",
+      "version": "1.0.0",
+      "installed_at": "2026-01-01T00:00:00.000000000Z",
+      "cache_path": "__HOME__/.copilot/installed-plugins/_direct/copilot-off-ffff0000",
+      "installed_source": {
+        "source": "local",
+        "path": "__HOME__/projects/copilot-off"
+      },
+      "enabled": false,
+      "source": {
+        "source": "local",
+        "name": "nested-copilot-off",
+        "path": "__HOME__/projects/copilot-off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "plugins": {
+    "plug-user@market": [
+      {
+        "scope": "user",
+        "installPath": "__HOME__/.claude/plugins/cache/market/plug-user/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-01-01T00:00:00.000Z",
+        "lastUpdated": "2026-01-02T00:00:00.000Z",
+        "gitCommitSha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "plug-here@market": [
+      {
+        "scope": "project",
+        "projectPath": "__PROJECT__",
+        "installPath": "__HOME__/.claude/plugins/cache/market/plug-here/2.0.0",
+        "version": "2.0.0",
+        "installedAt": "2026-01-01T00:00:00.000Z",
+        "lastUpdated": "2026-01-02T00:00:00.000Z",
+        "gitCommitSha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "plug-other@market": [
+      {
+        "scope": "project",
+        "projectPath": "__HOME__/projects/other-app",
+        "installPath": "__HOME__/.claude/plugins/cache/market/plug-other/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-01-01T00:00:00.000Z",
+        "lastUpdated": "2026-01-02T00:00:00.000Z",
+        "gitCommitSha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "plug-off@market": [
+      {
+        "scope": "user",
+        "installPath": "__HOME__/.claude/plugins/cache/market/plug-off/1.0.0",
+        "version": "1.0.0",
+        "installedAt": "2026-01-01T00:00:00.000Z",
+        "lastUpdated": "2026-01-02T00:00:00.000Z",
+        "gitCommitSha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "sdd@market": [
+      {
+        "scope": "user",
+        "installPath": "__HOME__/.claude/plugins/cache/market/sdd/0.7.1",
+        "version": "0.7.1",
+        "installedAt": "2026-01-01T00:00:00.000Z",
+        "lastUpdated": "2026-01-02T00:00:00.000Z",
+        "gitCommitSha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ]
+  }
+}

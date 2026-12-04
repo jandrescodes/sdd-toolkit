@@ -1,0 +1,7 @@
+{
+  "provider": {
+    "fixture": {
+      "options": { "apiKey": "FAKE-SECRET-DO-NOT-READ" }
+    }
+  }
+}
