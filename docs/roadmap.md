@@ -53,9 +53,15 @@ Each Done / Next entry links the feature's folder.
    checklist, a real `Edit` payload for the hook tests.
    → `CHANGELOG.md`
 
+10. **Skills inventory (0.8.0)** — `/sdd:skills`: a read-only inventory of the
+    external skills visible to Claude Code, opencode, and Copilot CLI, classified
+    `use` / `on demand` / `ignore` for the project and saved to `docs/skills.md`
+    after approval; adds a README for the plugin folder.
+    → [`specs/005-skills-inventory/`](../specs/005-skills-inventory/)
+
 ## Next 🔜
 
-_No feature in progress — maintenance on top of the current release._
+_Nothing planned yet._
 
 ## Backlog · ideas 💡
 

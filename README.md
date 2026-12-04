@@ -10,7 +10,7 @@ slash commands for [Claude Code](https://claude.com/claude-code) and
 [GitHub Copilot](https://github.com/features/copilot).**
 
 [![validate](https://github.com/jandrescodes/sdd-toolkit/actions/workflows/validate.yml/badge.svg)](https://github.com/jandrescodes/sdd-toolkit/actions/workflows/validate.yml)
-&nbsp;[![plugin](https://img.shields.io/badge/plugin-0.7.1-2f81f7)](./CHANGELOG.md)
+&nbsp;[![plugin](https://img.shields.io/badge/plugin-0.8.0-2f81f7)](./CHANGELOG.md)
 &nbsp;![license](https://img.shields.io/badge/license-MIT%20%2B%20Apache--2.0-blue)
 
 <em>The spec is the contract: if it isn't there, it isn't implemented.<br>
@@ -27,7 +27,7 @@ order: the agreed spec comes first, and every phase leaves a versioned
 artifact in the repo, so intent, plan, tasks and evidence stay reviewable.
 
 - **Eight phases, one command each**, from the project's principles to a
-  validated feature, plus a status report and a documents generator.
+  validated feature, plus a status report, a documents generator, and a skills inventory.
 - **Verification first**: tasks are implemented one at a time, each with a
   "Done when" check, and `validate` walks every requirement against evidence.
 - **One source, three clients**: the same skills and commands ship to Claude
@@ -44,9 +44,10 @@ artifact in the repo, so intent, plan, tasks and evidence stay reviewable.
 
 ## The flow
 
-Eight phases, each with its artifact and slash command, plus two
-cross-cutting commands: `docs`, which builds project documents, and `status`,
-which reports where the flow stands (both below).
+Eight phases, each with its artifact and slash command, plus three
+cross-cutting commands: `docs`, which builds project documents, `status`,
+which reports where the flow stands, and `skills`, which inventories the
+external skills your clients can see (all below).
 
 | #   | Phase          | Artifact                                            | Command         |
 | --- | -------------- | --------------------------------------------------- | --------------- |
@@ -79,6 +80,16 @@ artifacts and paths: [`docs/artifacts.md`](./docs/artifacts.md).
 "where are we in the SDD flow?") prints, in at most 25 lines, the active spec,
 its phase, task counts, the FRs no task references, the verification state,
 and the next command. It writes nothing.
+
+### Skills inventory
+
+`/sdd:skills` (`/sdd-skills` with the script; on Copilot CLI just ask for the
+skills inventory) lists the external skills that Claude Code, opencode, and
+Copilot CLI can see for this project, flags the ones disabled, and proposes
+`use`, `on demand`, or `ignore` for each, with a reason taken from your
+constitution, `AGENTS.md`, or the active spec. It only reads the clients' skill
+folders and manifests; it never enables, disables, or installs a skill, and
+writes `docs/skills.md` only after you approve the proposal.
 
 ### Spec identifiers stay out of code
 
@@ -231,7 +242,7 @@ Only edit under `plugins/sdd/`. Everything else is a copy or an example.
 
 Dual license:
 
-- **MIT** — the repo's own work: `install.sh`, `tests/validate.sh`, the 10
+- **MIT** — the repo's own work: `install.sh`, `tests/validate.sh`, the 11
   slash commands, the `sdd-flow` and `sdd-documents` skills with their templates
   (`roadmap.md`, `validation.md`, `CLAUDE.md`, `AGENTS-sdd-section.md`,
   `plan.md`, `tasks.md`, and the document templates), and the plugin
