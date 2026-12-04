@@ -37,7 +37,10 @@ A feature isn't closed until all four files exist.
 
 Cross-cutting, not a ninth phase: `/sdd:docs
 <prd|trd|acceptance|changes|delivery|schema|flow|ux> [feature]` · `/sdd-docs <…>` builds a project document from the artifacts
-above, after you approve a proposal.
+above, after you approve a proposal. `/sdd:status` · `/sdd-status` prints the
+active spec, phase, pending tasks, and the next command, read-only.
+`/sdd:skills` · `/sdd-skills` inventories the external skills your clients can
+see and, after you approve, writes `docs/skills.md`.
 
 ### Rules
 
@@ -63,9 +66,9 @@ layer.
   deployed**: exclude them from the deploy artifact and the docroot.
 - Don't modify `specs/` outside its phase without an explicit request.
 - **Spec identifiers stay in `specs/`**: `FR-n`, `NFR-n`, `Tn` and `CHG-n` live
-  in `specs/` (and the derived documents). Code comments, `AGENTS.md`,
-  `CHANGELOG.md` and `README.md` describe behavior in domain terms; the
-  spec↔code trail lives in the commit or PR message.
+in `specs/` (and the derived documents). Code comments, `AGENTS.md`,
+`CHANGELOG.md` and `README.md` describe behavior in domain terms; the
+spec↔code trail lives in the commit or PR message.
 <!--
   The line below turns on the Claude Code hook that reports spec identifiers
   in comments right after a Write or Edit (`warn`) or silences it (`off`).
