@@ -59,6 +59,11 @@ Each Done / Next entry links the feature's folder.
     after approval; adds a README for the plugin folder.
     → [`specs/005-skills-inventory/`](../specs/005-skills-inventory/)
 
+11. **Repository presentation (0.8.1)** — logo and social preview, a README
+    recording of the status script, contribution and security guides, issue
+    forms and a pull request template. Plugin contents unchanged.
+    → `CHANGELOG.md`
+
 ## Next 🔜
 
 _Nothing planned yet._

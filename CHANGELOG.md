@@ -5,6 +5,35 @@ Semantic versioning. The canonical version lives in
 `plugins/sdd/.claude-plugin/plugin.json`; every release carries a git tag
 **without the `v` prefix** (`0.1.0`, `0.2.0`, …); annotated from 0.7.1 on.
 
+## [0.8.1] - 2026-12-15
+
+Repository presentation and community files. Nothing under `plugins/sdd/`
+changes except the version number, so installed plugins behave exactly as in
+0.8.0.
+
+### Added
+
+- Logo: a spec page whose cut corner holds a check as negative space. `assets/`
+  carries the README icon (`icon.png`), the vector master (`symbol.svg`) and
+  the GitHub social preview (`social-preview.png`, 1280×640).
+- README recording (`assets/demo.gif`) of the status script at five points of
+  one sample feature, with the VHS script that regenerates it
+  (`assets/demo.tape`).
+- `CONTRIBUTING.md` (ground rules, checks, commit format, releases) and
+  `SECURITY.md` (private vulnerability reporting through GitHub).
+- Issue forms for bugs, feature requests and documentation, a pull request
+  template, and issue-template contact links to the security report and the
+  README.
+
+### Changed
+
+- README order: what it is, a short recording, installation (with requirements
+  and uninstall), quick start, then the flow and its details. The versioning and
+  development sections moved to `CONTRIBUTING.md`, leaving a short Contributing
+  section.
+- README repo structure lists the spec folders up to 005, `deliverables/`,
+  `assets/`, `.github/`, `CONTRIBUTING.md` and `SECURITY.md`.
+
 ## [0.8.0] - 2026-12-04
 
 The toolkit can now inventory the external skills your clients can see and
@@ -385,7 +414,8 @@ First version of the toolkit. Tag on `64ebc84`.
 - **README**: claimed the plugin leaves commands as `/sdd-*`; fixed to
   `/sdd:<phase>`. Added a warning against mixing plugin + script.
 
-[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.0...HEAD
+[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.1...HEAD
+[0.8.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.0...0.8.1
 [0.8.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.1...0.8.0
 [0.7.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.0...0.7.1
 [0.7.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.6.2...0.7.0
