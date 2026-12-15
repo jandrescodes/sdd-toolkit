@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a command, a change to a phase, or a new document
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What is hard or missing in your SDD flow today? Describe the situation, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like instead
+      description: How it would work, in terms of commands and artifacts.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where it fits
+      options:
+        - A phase (1 to 8)
+        - A cross-cutting command (docs, status, skills)
+        - A new artifact or template
+        - Install or clients (Claude Code, opencode, Copilot CLI)
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Including doing it by hand or with an existing command.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you send a pull request?
+      options:
+        - "Yes"
+        - "Yes, with guidance"
+        - "No"

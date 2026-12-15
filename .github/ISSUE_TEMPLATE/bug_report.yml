@@ -1,0 +1,65 @@
+name: Bug report
+description: A command, skill or script does not behave as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [open issues](https://github.com/jandrescodes/sdd-toolkit/issues) first, and update
+        the toolkit if you can (`/plugin update sdd`, or `git pull` and `./install.sh --force`).
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client and install method
+      options:
+        - Claude Code (plugin)
+        - Claude Code (install.sh)
+        - opencode (install.sh)
+        - GitHub Copilot CLI (plugin)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What fails
+      options:
+        - A phase command (constitution, spec, clarify, plan, tasks, implement, validate, change)
+        - /sdd:status
+        - /sdd:docs (a generated document)
+        - /sdd:skills
+        - install.sh
+        - The spec-ID hook or linter
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Toolkit version (CHANGELOG or plugin.json), client version and OS.
+      placeholder: "sdd-toolkit 0.8.0 · Claude Code 2.1.336 · Ubuntu 24.04"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact command, and the state of the project (which artifacts exist under `specs/` and `docs/`).
+      placeholder: |
+        1. /sdd:plan
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output or logs
+      description: Paste the relevant output. Remove paths, names or secrets you do not want public.
+      render: shell

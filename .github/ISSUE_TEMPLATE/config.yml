@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/jandrescodes/sdd-toolkit/security/advisories/new
+    about: Private report. Please do not open a public issue for vulnerabilities.
+  - name: Read the docs first
+    url: https://github.com/jandrescodes/sdd-toolkit#readme
+    about: Install, flow, status and documents are covered in the README and docs/.
