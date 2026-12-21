@@ -5,6 +5,31 @@ Semantic versioning. The canonical version lives in
 `plugins/sdd/.claude-plugin/plugin.json`; every release carries a git tag
 **without the `v` prefix** (`0.1.0`, `0.2.0`, …); annotated from 0.7.1 on.
 
+## [Unreleased]
+
+## [0.9.0] - 2026-12-20
+
+Community files, plus a gate that derives its counts and lints the scripts.
+
+### Added
+
+- `/sdd:docs community` writes a security policy (`SECURITY.md`) and a pull
+  request template (`.github/PULL_REQUEST_TEMPLATE.md`) from templates. They
+  are starter files: written once, with no derived-view header, and never
+  regenerated, so they belong to the project from then on.
+
+### Changed
+
+- The spec-ID linter now also checks whole `SECURITY.md` and
+  `PULL_REQUEST_TEMPLATE.md` files, since they ship in the repository. Projects
+  that copy the linter into their CI should refresh their copy.
+- The quality gate derives the command count, the document-name count and the
+  README version badge from the files instead of pinning the old numbers, and
+  runs `shellcheck` over every script when it is installed (required in CI).
+  The few findings it reported were fixed.
+- `README.md` no longer names client versions or a range of spec folders; it
+  points to `docs/smoke-test.md` and to `specs/NNN-<slug>/`.
+
 ## [0.8.1] - 2026-12-15
 
 Repository presentation and community files. Nothing under `plugins/sdd/`
@@ -405,8 +430,7 @@ First version of the toolkit. Tag on `64ebc84`.
   (`constitution.md` → `/sdd:constitution`). `install.sh` now prefixes
   `sdd-` only when installing into a flat directory.
 - **`install.sh --target` with no value** (`./install.sh --target`) used
-  to abort with no message due to `set -e`; now it prints usage and exits
-  1.
+  to abort with no message due to `set -e`; now it prints usage and exits 1.
 - **opencode's commands path**: `~/.config/opencode/command/` →
   `~/.config/opencode/commands/` (the documented one).
 - **Flow skill's name**: `sdd` → `sdd-flow` (`sdd` alone collides easily
@@ -414,7 +438,8 @@ First version of the toolkit. Tag on `64ebc84`.
 - **README**: claimed the plugin leaves commands as `/sdd-*`; fixed to
   `/sdd:<phase>`. Added a warning against mixing plugin + script.
 
-[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.1...HEAD
+[Unreleased]: https://github.com/jandrescodes/sdd-toolkit/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.1...0.9.0
 [0.8.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.8.0...0.8.1
 [0.8.0]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.1...0.8.0
 [0.7.1]: https://github.com/jandrescodes/sdd-toolkit/compare/0.7.0...0.7.1

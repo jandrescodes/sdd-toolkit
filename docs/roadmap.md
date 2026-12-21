@@ -64,14 +64,44 @@ Each Done / Next entry links the feature's folder.
     forms and a pull request template. Plugin contents unchanged.
     → `CHANGELOG.md`
 
+12. **Community files** — `/sdd:docs community` proposes a security policy and,
+    on GitHub projects, a pull request template; they are starter files,
+    written once with every unknown left as a gap, and the spec-ID linter
+    checks both.
+    → [`specs/006-community-files/`](../specs/006-community-files/)
+
+13. **Maintenance (0.9.0)** — the gate derives the command count, the
+    document-name count and the README version badge from the files, runs
+    `shellcheck` over the scripts when it is installed (required in CI), and
+    the README no longer names client versions. No behavior change.
+    → `CHANGELOG.md`
+
 ## Next 🔜
 
-_Nothing planned yet._
+Nothing planned: pick the next feature from the backlog.
 
 ## Backlog · ideas 💡
 
 _Every idea must respect `docs/constitution.md`._
 
+- **`CONTRIBUTING.md` as a starter file** — the one community file left out of
+  `/sdd:docs community`. It would need its own spec: its content (checks,
+  commit format, release rules) depends on each project's conventions, so the
+  toolkit would have to read `AGENTS.md` and leave most of it as gaps.
+- **`plan` / `implement` reading `docs/skills.md`** — decide after using
+  `/sdd:skills` in one or two real projects; at most one short FR in `plan`.
 - **Support for Cursor or other agents** — today Claude Code, opencode, and
-  GitHub Copilot CLI (skills only).
-- **Automated semantic versioning** (release-please or similar).
+  GitHub Copilot CLI (skills only). Deferred until someone asks for it. Before
+  any work, check whether Cursor already reads `AGENTS.md` and skills; it may
+  only need documenting. Each new client adds surface to `install.sh`,
+  `tests/smoke-clients.sh`, and the test matrix, and client CLIs change
+  between versions.
+
+## Discarded ✖
+
+- **Automated semantic versioning (release-please or similar)** — the release
+  is a checklist that keeps four versions in step, runs a local smoke test
+  against the real clients (not automatable in CI), and uses annotated tags
+  without `v`; release-please assumes `v` tags and a commit-message format
+  the repo's conventions do not follow. It saves little and breaks several
+  conventions. Reopen only if the release process changes.
