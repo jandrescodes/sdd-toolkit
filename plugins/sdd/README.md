@@ -9,8 +9,8 @@ feature, each one leaving a versioned artifact in your repository.
 - **Eight phase commands**: `constitution`, `spec` (requirements in EARS
   notation), `clarify`, `plan`, `tasks`, `implement`, `validate`, and `change`.
 - **Three cross-cutting commands**: `status` shows where the project stands and the
-  next command; `docs` builds a PRD, technical doc, acceptance record, and
-  other documents from the artifacts, after you approve a proposal; `skills`
+  next command; `docs` builds a PRD, technical doc, acceptance record,
+  community files, and other documents from the artifacts, after you approve a proposal; `skills`
   (`/sdd:skills`) lists the external skills your clients can see and proposes which to use,
   keep on demand, or ignore.
 - **Verification first**: tasks are implemented one at a time, each with a

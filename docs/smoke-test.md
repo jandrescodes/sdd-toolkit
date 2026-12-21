@@ -55,6 +55,14 @@ Known limits:
   `claude-hooks/hooks.json` and `.claude-plugin/plugin.json`. Neither is in a
   location Copilot discovers; whether a live Copilot session fires the hook is
   the manual check below.
+- The `/sdd:docs community` runs (2026-12-20) were non-interactive. In the
+  first run with a Spanish constitution the model translated the gap prefix
+  (`TODO: indicar ...`); the skill now states that `TODO: provide` is never
+  translated, and the re-run passed. In one `lite` run Claude Code could not
+  read the templates outside the project until the plugin folder was passed
+  with `--add-dir`. The gate decline was given in the same prompt, and the
+  confirmation and the approval came in one reply, so showing each file before
+  writing it is covered only by the skill text, not by a run.
 
 ## Manual checklist (needs a model session)
 
@@ -115,6 +123,18 @@ results table.
 | 2026-12-04 | opencode 2.4.2                                             | manual 6: `sdd-flow` trigger         | pass (same model: "start a project with SDD" loaded `sdd-flow` and proposed the constitution)                                                                              |
 | 2026-11-28 | Copilot CLI 1.0.105                                        | manual 7: status by request          | pass (`copilot -p --plugin-dir`: `sdd-flow` loaded; reported phase 1 and `/sdd:constitution`)                                                                              |
 | 2026-11-28 | Copilot CLI 1.0.105                                        | manual 8: no hook fires              | pass (`copilot -p --plugin-dir`: the file was written and no hook feedback arrived)                                                                                        |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session A (formal, github remote), proposal | pass (`claude -p --plugin-dir`: proposed `SECURITY.md` and `.github/PULL_REQUEST_TEMPLATE.md` in Spanish, wrote nothing, listed 2 gaps; PR verification line `npm test` from `## Commands`) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session A, approve both | **fail** (`--continue`: both files written, Spanish, no header, no `FR-`/`Tn`/`CHG-`, one spec line, verification `npm test`; but the two gaps were written as `TODO: indicar ...`, not the fixed English prefix `TODO: provide ...` the skill requires) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session A, third run | pass (new `-p` call: proposed nothing, both files reported as skipped, md5 unchanged) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session A re-run after the gap-prefix wording fix, proposal | pass (`claude -p --plugin-dir`, new temp project: proposed both files in Spanish, wrote nothing, listed 2 gaps written as `TODO: provide ...`; PR verification line `npm test`) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session A re-run, approve both | pass (`--continue`: both files written, Spanish, no header, no `FR-`/`Tn`/`CHG-`, one spec line, verification `npm test`; `grep -c 'TODO: provide' SECURITY.md` = 2 (versions, contact), 0 `TODO: indicar`; reply lists both gaps) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session A re-run, third run | pass (new `-p` call: proposed nothing, both files skipped, no gaps, md5 of both files unchanged) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session B (lite, github remote), decline at the gate | pass (`claude -p --plugin-dir`: warned that community files are not part of `lite`; the decline was given in the same prompt; `ls` showed no `SECURITY.md` and no `.github/`) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session B, fresh request, warning again | pass (new `-p` call in the same dir: asked for confirmation again and said it is asked on every run; nothing written)  |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session B, confirm, approve security, decline template | pass (`--continue` with `--add-dir` for the plugin folder: only `SECURITY.md` written, no `.github/`; 2 `TODO: provide ...` gaps (versions, contact); no `FR-`/`Tn`/`CHG-`; reply listed written, declined and both gaps. Note: the file was written without showing its content first, because approval came in the same reply as the confirmation. Without `--add-dir` the first attempt could not read the templates outside the project and wrote nothing; that is a client permission limit, not a skill failure) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session C1 (git init, no remote, no `.github/`), proposal | pass (`claude -p --plugin-dir --add-dir`: proposed only `SECURITY.md`, English per the constitution, 2 `TODO: provide ...` gaps; said the pull request template was left out because there is no `.github/` folder and no GitHub remote; `ls -A` showed only `AGENTS.md`, `docs`, `.git`) |
+| 2026-12-20 | Claude Code 2.1.353 | `/sdd:docs community`: session C2 (only `.github/SECURITY.md`), proposal | pass (reported `SECURITY.md` skipped because `.github/SECURITY.md` exists; proposed no root policy; the `.github/` folder counted as the GitHub signal, so only `.github/PULL_REQUEST_TEMPLATE.md` was proposed, with `npm test`, no gaps; not approved; md5 of `.github/SECURITY.md` unchanged (`441e2a19...`), `ls -A` showed no new files) |
+| 2026-12-20 | Claude Code 2.1.353 · Copilot CLI 1.0.117 · opencode 2.5.1 | offline (`smoke-clients.sh`)         | pass (0.9.0: 13 passed, 0 failed; opencode skill listing needs a manual check, `debug skill` removed; 11 command files installed) |
 
 The manual checks were run non-interactively (`claude -p`, `copilot -p
 --plugin-dir`, `opencode run`) in a throwaway repo. Points 5 and 6 were rerun

@@ -66,6 +66,10 @@ docroot.
 templates: any prior "read `CLAUDE.md` first" or ad-hoc flow now points to
 the SDD flow. Leave historical `CHANGELOG` mentions intact.
 
+If the repo has no security policy or pull request template,
+`/sdd:docs community` proposes them (a `SECURITY.md` and, on GitHub projects,
+a pull request template). It only offers files that don't exist yet.
+
 ### 9. Keep spec identifiers out of code and operational docs
 
 `FR-n`, `NFR-n`, `CHG-n` and `Tn` belong in `specs/`, not in code comments or
