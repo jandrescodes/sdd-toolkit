@@ -36,7 +36,7 @@ A feature isn't closed until all four files exist.
 | 8   | Change         | `/sdd:change <req>` · `/sdd-change <req>`   |
 
 Cross-cutting, not a ninth phase: `/sdd:docs
-<prd|trd|acceptance|changes|delivery|schema|flow|ux> [feature]` · `/sdd-docs <…>` builds a project document from the artifacts
+<prd|trd|acceptance|changes|delivery|schema|flow|ux|community> [feature]` · `/sdd-docs <…>` builds a project document from the artifacts
 above, after you approve a proposal. `/sdd:status` · `/sdd-status` prints the
 active spec, phase, pending tasks, and the next command, read-only.
 `/sdd:skills` · `/sdd-skills` inventories the external skills your clients can

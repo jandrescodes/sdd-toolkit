@@ -25,7 +25,8 @@
 #   --                .sql .lua .hs
 #   <!-- -->          .html .htm .xhtml .xml .svg
 #   {{-- --}}         .blade.php
-#   whole file        AGENTS.md CLAUDE.md README.md CHANGELOG.md
+#   whole file        AGENTS.md CLAUDE.md README.md CHANGELOG.md SECURITY.md
+#                     PULL_REQUEST_TEMPLATE.md
 #   by shebang        extensionless files (sh/bash/zsh, python, ruby, perl,
 #                     node, php)
 # Any other extension is skipped.
@@ -76,6 +77,7 @@ is_excluded() {
       pat="${pat%$'\r'}"
       case "$pat" in ''|'#'*) continue ;; esac
       case "$pat" in */) pat="$pat*" ;; esac
+      # The pattern comes from the ignore file and must be matched as a glob.
       # shellcheck disable=SC2254
       case "$rel" in $pat) return 0 ;; esac
     done < "$IGNORE_FILE"
@@ -95,10 +97,10 @@ relative_path() {
 classify() {
   local base="${1##*/}" first
   case "$base" in
-    AGENTS.md|CLAUDE.md|README.md|CHANGELOG.md) echo whole; return ;;
+    AGENTS.md|CLAUDE.md|README.md|CHANGELOG.md|SECURITY.md|PULL_REQUEST_TEMPLATE.md) echo whole; return ;;
     *.blade.php) echo blade; return ;;
     *.php|*.phtml|*.tf|*.hcl) echo multi; return ;;
-    *.sh|*.bash|*.zsh|*.py|*.rb|*.pl|*.yml|*.yaml|*.toml|*.ini|*.conf|*.cfg|*.env|.env|.env.*|*.mk|*.r|.htaccess|.gitignore|Dockerfile|Dockerfile.*|Makefile) echo hash; return ;;
+    *.sh|*.bash|*.zsh|*.py|*.rb|*.pl|*.yml|*.yaml|*.toml|*.ini|*.conf|*.cfg|*.env|.env.*|*.mk|*.r|.htaccess|.gitignore|Dockerfile|Dockerfile.*|Makefile) echo hash; return ;;
     *.js|*.mjs|*.cjs|*.jsx|*.ts|*.tsx|*.java|*.go|*.rs|*.c|*.h|*.cc|*.cpp|*.hpp|*.cs|*.swift|*.kt|*.kts|*.scala|*.dart|*.css|*.scss|*.less|*.groovy|*.gradle) echo slash; return ;;
     *.sql|*.lua|*.hs) echo dash; return ;;
     *.html|*.htm|*.xhtml|*.xml|*.svg) echo markup; return ;;

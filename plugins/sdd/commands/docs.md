@@ -1,6 +1,6 @@
 ---
-description: Cross-cutting action (not a phase) — generates a PRD, TRD, acceptance record, scope change log, delivery package, schema, app flow, or UX brief from the SDD artifacts, after you approve a proposal.
-argument-hint: "<prd|trd|acceptance|changes|delivery|schema|flow|ux> [feature]"
+description: Cross-cutting action (not a phase) — generates a PRD, TRD, acceptance record, scope change log, delivery package, schema, app flow, UX brief, or community files from the SDD artifacts, after you approve a proposal.
+argument-hint: "<prd|trd|acceptance|changes|delivery|schema|flow|ux|community> [feature]"
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 ---
 

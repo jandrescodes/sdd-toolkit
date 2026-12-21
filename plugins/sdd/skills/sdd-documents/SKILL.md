@@ -1,6 +1,6 @@
 ---
 name: sdd-documents
-description: Use this skill when the user wants a project document built from the SDD artifacts — in any language they ask in ("generate the PRD", "write the technical doc", "acceptance record for this feature", "change log for the client", "update the schema doc", "genera el PRD", "acta de aceptación", "documento de cambios", "paquete de entrega", "documento de entrega", "flujo de la app", "diagrama de flujo", "brief de UX"). Derives PRD, TRD, acceptance record, scope change log, delivery package, schema, app flow, and UX brief from the existing specs, plans, and validations, after the user approves a proposal. Whatever the artifacts do not state is left as a marked gap, never invented.
+description: Use this skill when the user wants a project document built from the SDD artifacts — in any language they ask in ("generate the PRD", "write the technical doc", "acceptance record for this feature", "change log for the client", "update the schema doc", "genera el PRD", "acta de aceptación", "documento de cambios", "paquete de entrega", "documento de entrega", "flujo de la app", "diagrama de flujo", "brief de UX", "community files", "SECURITY.md", "security policy", "pull request template", "archivos de comunidad", "política de seguridad", "plantilla de PR"). Derives PRD, TRD, acceptance record, scope change log, delivery package, schema, app flow, and UX brief from the existing specs, plans, and validations, after the user approves a proposal. Also writes the community starter files (a security policy and a pull request template) from templates. Whatever the artifacts do not state is left as a marked gap, never invented.
 ---
 
 # SDD documents
@@ -24,6 +24,11 @@ writes anything the user hasn't approved.
 | `delivery`   | `deliverables/delivery.md`              | client-facing, derived |
 | `flow`       | `docs/app-flow.md`                      | internal, derived      |
 | `ux`         | `docs/ux-brief.md`                      | internal, derived      |
+| `community`  | `SECURITY.md`, `.github/PULL_REQUEST_TEMPLATE.md` | starter       |
+
+A **starter** file is written once from its template. It carries no
+derived-view header and is never regenerated: once written it belongs to the
+project. Its templates are `security.md` and `pull-request.md`.
 
 Templates live in this skill's `templates/` folder. Depending on how the
 toolkit is installed, it is at:
@@ -39,9 +44,9 @@ The request arrives either as an argument of `/sdd:docs <name> [feature]` or
 as plain language in any language. Work out the name first:
 
 1. If it is one of `prd`, `trd`, `acceptance`, `changes`, `delivery`,
-   `schema`, `flow`, or `ux`, go on.
+   `schema`, `flow`, `ux`, or `community`, go on.
 2. If the request came from the command and the name is missing or is
-   anything else, list the eight valid names and stop. Generate nothing.
+   anything else, list the nine valid names and stop. Generate nothing.
 3. If the request came in natural language, choose the name when exactly one
    is the clear closest match (for example "documento de entrega" is
    `delivery`, "acta de aceptación" is `acceptance`). If two or more fit, or
@@ -70,11 +75,12 @@ profile` line, the profile is `lite`. Say nothing about it.
 ## 3. The `lite` gate
 
 Applies to the client-facing documents (`prd`, `trd`, `acceptance`,
-`changes`, `delivery`) while the profile is `lite`. It does not apply to the
-internal documents (`schema`, `flow`, `ux`).
+`changes`, `delivery`) and to `community` while the profile is `lite`. It does
+not apply to the internal documents (`schema`, `flow`, `ux`).
 
-1. Warn that formal documents are not enabled for this project, and ask for
-   confirmation before proposing anything.
+1. Warn that formal documents are not enabled for this project (for
+   `community`: that community files are not part of this profile), and ask
+   for confirmation before proposing anything.
 2. Ask **on every request**. Don't remember an earlier answer, not even
    within the same conversation.
 3. If the user declines, write nothing and stop.
@@ -468,3 +474,61 @@ Derive only what those artifacts state:
 7. Any other section of the template with no source is a gap.
 8. Write it through the internal write path (section 5), and end the
    proposal with the gap list.
+
+## 11. `community` — security policy and pull request template
+
+Starter files, not derived views: section 5 does not apply (no header block,
+no "up to date" comparison, no diff, no overwrite). Section 4 (closed
+features) and the `.gitignore` check don't apply either: these files don't
+depend on specs and are meant to be tracked. The action keeps nothing between
+runs and takes no second argument; anything after the name is ignored.
+
+Under the `lite` profile, run the gate in section 3 first, before step 1: on
+every request, a declined confirmation writes nothing.
+
+1. **Check both templates** (`templates/security.md` and
+   `templates/pull-request.md`) before anything else. If either is missing,
+   name it, say so, and stop. Write nothing.
+2. **Candidates.**
+   - `SECURITY.md` at the repository root is always a candidate.
+   - `.github/PULL_REQUEST_TEMPLATE.md` is a candidate only with a **GitHub
+     signal**: a `.github/` folder exists, or `git remote -v` shows a
+     github.com remote.
+   - With no GitHub signal, propose only the security policy and say why the
+     pull request template was left out.
+3. **Existing files.** Decide per file. A candidate whose target already
+   exists is left **untouched**: don't propose it, don't diff it, don't
+   merge into it, don't overwrite it. Report that it was skipped.
+   - A security policy counts as existing if `SECURITY.md` is at the root, in
+     `.github/`, or in `docs/`; none of the three gets a second one.
+   - The pull request template is detected only at
+     `.github/PULL_REQUEST_TEMPLATE.md`; other locations and spellings are
+     not looked for.
+   - If nothing is left to propose, say so and write nothing.
+4. **Draft** each remaining file from its template, with no header block and
+   no `Sources:` line, applying these fill rules:
+   - **Language.** Write in the language the project's constitution declares;
+     if it declares none, in the user's language.
+   - **No traceability text.** No `FR-`, `Tn` or `CHG-` identifiers and no
+     task blocks, in the file or in any line of it.
+   - **Security policy.** The private contact for vulnerability reports and
+     the supported versions are never invented and never guessed from the
+     `CHANGELOG`, `plugin.json` or git history. Leave each as a gap:
+     `TODO: provide the private contact for vulnerability reports` and
+     `TODO: provide the supported versions`. Any other unknown is a gap of
+     the same form, `TODO: provide <what>`. The prefix `TODO: provide` is a
+     fixed English token and is never translated, whatever the content
+     language; only the description after it follows that language.
+   - **Pull request template.** Keep exactly one line asking for a spec when
+     the change touches the data schema, permissions or business rules. The
+     verification line comes from the `Commands` heading of the project's
+     `AGENTS.md`; if the file or the heading is missing, leave
+     `TODO: provide the verification command`.
+   - **Toolkit comments.** Drop any HTML comments of the template from the
+     drafted output.
+5. **Approval per file.** Show each proposal with its target path and write
+   only the files the user explicitly approves. A declined or unanswered file
+   is not written; approving one never approves the other.
+6. **Report.** Say what was written, skipped (and why), and declined. Then
+   list every remaining gap (each `TODO: provide …` left in the written
+   files) as one list, or say there are none.

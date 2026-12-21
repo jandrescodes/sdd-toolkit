@@ -34,11 +34,11 @@ templates, and who touches what: the toolkit's `docs/artifacts.md`.
 ## Documents on top of the phases
 
 The flow stays at 8 phases. Alongside them there is one more **command**,
-`/sdd:docs <prd|trd|acceptance|changes|delivery|schema|flow|ux> [feature]` (`/sdd-docs` with
+`/sdd:docs <prd|trd|acceptance|changes|delivery|schema|flow|ux|community> [feature]` (`/sdd-docs` with
 the install script), which is cross-cutting, not a phase (`/sdd:status` and `/sdd:skills`, below, are the other two). It runs the
 `sdd-documents` skill, which derives a PRD, TRD, acceptance record, scope
 change log, delivery package, schema document, app flow, or UX brief from the existing artifacts after you approve
-a proposal. Without the command (Copilot CLI), ask for the document in plain
+a proposal, and writes the `community` starter files (a security policy and a pull request template) from templates. Without the command (Copilot CLI), ask for the document in plain
 language and the skill does the same.
 
 - The client-facing documents are written to `deliverables/`, which the
@@ -54,6 +54,12 @@ language and the skill does the same.
   before anything is written). Gaps are left as `TODO: provide
 <what>`, never invented, and everything under `## Notes (hand-written)` is
   kept.
+- `community` is the exception to derived documents: it proposes a security
+  policy (`SECURITY.md`) and, in GitHub projects, a pull request template
+  (`.github/PULL_REQUEST_TEMPLATE.md`). They are starter files, written once
+  after you approve each one, with no derived-view header and never
+  regenerated. A file that already exists is left untouched, and what the
+  toolkit cannot know is left as a `TODO: provide` gap.
 
 ## Status
 
