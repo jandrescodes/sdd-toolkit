@@ -44,7 +44,7 @@ clean() { tr -d '\r' < "$1"; }
 verdict_fulfilled() {
   clean "$1" \
     | awk '/^## Verdict[[:space:]]*$/ { f = 1; next } f && NF { print; exit }' \
-    | tr -d '*_' | tr 'A-Z' 'a-z' | sed 's/^[[:space:]]*//' \
+    | tr -d '*_' | tr '[:upper:]' '[:lower:]' | sed 's/^[[:space:]]*//' \
     | grep -q '^spec fulfilled'
 }
 

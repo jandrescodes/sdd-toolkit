@@ -20,7 +20,7 @@ plugin for Claude Code, the Copilot CLI plugin and `install.sh` all ship from it
 Both commands must pass before a change counts as done:
 
 ```
-bash tests/validate.sh                          # quality gate
+bash tests/validate.sh                          # quality gate (shellcheck when installed)
 claude plugin validate ./plugins/sdd --strict   # Claude plugin manifest
 ```
 

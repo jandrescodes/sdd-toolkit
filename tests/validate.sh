@@ -104,10 +104,20 @@ if [ -d "$PLUGIN/commands" ]; then
   done < <(find "$PLUGIN/commands" -name '*.md')
 fi
 
+# Ayudas compartidas: palabra de un número y búsqueda de texto tolerante a saltos de línea.
+NUMWORDS=(zero one two three four five six seven eight nine ten eleven twelve)
+num_word() { if [ "$1" -ge 0 ] && [ "$1" -lt "${#NUMWORDS[@]}" ]; then printf '%s' "${NUMWORDS[$1]}"; else printf '%s' "$1"; fi; }
+# doc_has <archivo> <texto>: ignora saltos de línea, espacios repetidos y mayúsculas.
+doc_has() {
+  local hay needle
+  hay="$(tr '\n' ' ' < "$1" | tr -s ' ' | tr '[:upper:]' '[:lower:]')"
+  needle="$(printf '%s' "$2" | tr '\n' ' ' | tr -s ' ' | tr '[:upper:]' '[:lower:]')"
+  case "$hay" in *"$needle"*) return 0;; *) return 1;; esac
+}
 echo "→ Capa de documentos (sdd-documents)"
 DOCS_SKILL="$PLUGIN/skills/sdd-documents"
 [ -f "$DOCS_SKILL/SKILL.md" ] && ok "skills/sdd-documents/SKILL.md" || fail "falta skills/sdd-documents/SKILL.md"
-for t in prd trd acceptance changes schema delivery app-flow ux-brief; do
+for t in prd trd acceptance changes schema delivery app-flow ux-brief security pull-request; do
   [ -f "$DOCS_SKILL/templates/$t.md" ] && ok "template $t.md" || fail "falta skills/sdd-documents/templates/$t.md"
 done
 if [ -f "$PLUGIN/commands/docs.md" ]; then
@@ -116,6 +126,37 @@ if [ -f "$PLUGIN/commands/docs.md" ]; then
 else
   fail "falta commands/docs.md"
 fi
+# Filas de datos de la tabla de nombres (la primera tabla del archivo), sin encabezado ni separador.
+docs_name_count() {
+  awk '/^\| *-/{if(t==1)t=2;next} /^\|/{if(t==0)t=1;else if(t==2)n++;next} t==2{exit} END{print n+0}' "$1"
+}
+docs_community_ok() {
+  grep -qF '`schema`, `flow`, `ux`, or `community`, go on.' "$1" || return 1
+  doc_has "$1" "list the $(num_word "$(docs_name_count "$1")") valid names" || return 1
+  awk '/^## /{on = ($0 == "## 3. The `lite` gate")} on' "$1" | grep -qF '`community`' || return 1
+  grep -qF '**Approval per file.**' "$1" || return 1
+}
+DOCS_SKILL_MD="$DOCS_SKILL/SKILL.md"
+docs_community_ok "$DOCS_SKILL_MD" \
+  && ok "sdd-documents/SKILL.md: community en los nueve nombres, en la puerta lite y con aprobación por archivo" \
+  || fail "sdd-documents/SKILL.md: falta community en los nombres, en la puerta lite o la aprobación por archivo"
+frontmatter_value "$PLUGIN/commands/docs.md" argument-hint | grep -qF 'community' \
+  && ok "commands/docs.md: argument-hint lista community" || fail "commands/docs.md: argument-hint sin community"
+DCT="$(mktemp -d)"
+sed 's/`ux`, or `community`, go on\./`ux`, go on./' "$DOCS_SKILL_MD" > "$DCT/names.md"
+awk '/^## /{on = ($0 == "## 3. The `lite` gate")} on{gsub(/`community`/, "x")} {print}' "$DOCS_SKILL_MD" > "$DCT/gate.md"
+for m in names gate; do
+  if ! cmp -s "$DOCS_SKILL_MD" "$DCT/$m.md" && ! docs_community_ok "$DCT/$m.md"; then
+    ok "mutación: sin community en $m de SKILL.md la comprobación falla"
+  else fail "mutación: quitar community ($m) de SKILL.md no se detectó (o no se aplicó)"; fi
+done
+awk '{print} /^\| `community` /{print "| `extra`      | `docs/extra.md` | internal, derived |"}' "$DOCS_SKILL_MD" > "$DCT/rows.md"
+if cmp -s "$DOCS_SKILL_MD" "$DCT/rows.md"; then
+  fail "mutación: no se pudo añadir una fila a la tabla de nombres de SKILL.md"
+elif ! docs_community_ok "$DCT/rows.md"; then
+  ok "mutación: una fila extra en la tabla de nombres hace fallar el recuento de nombres"
+else fail "mutación: una fila extra en la tabla de nombres no se detectó"; fi
+rm -rf "$DCT"
 frontmatter_value "$PLUGIN/commands/validate.md" allowed-tools | grep -qw Edit \
   && ok "validate.md lista Edit en allowed-tools" || fail "validate.md: falta Edit en allowed-tools"
 grep -qF '## Changes' "$PLUGIN/commands/change.md" \
@@ -210,7 +251,7 @@ if [ -f "$LINT" ]; then
     local src="$1" script="${2:-$LINT}" tmp rc
     tmp="$(mktemp -d)"
     if [ -d "$src" ]; then cp "$src"/* "$tmp"/; else cp "$src" "$tmp"/; fi
-    (cd "$tmp" && bash "$script" -- $(ls "$tmp")); rc=$?
+    (cd "$tmp" && set -- * && { [ -e "$1" ] || set --; } && bash "$script" -- "$@"); rc=$?
     rm -rf "$tmp"
     return "$rc"
   }
@@ -244,6 +285,41 @@ if [ -f "$LINT" ]; then
   # Este repo debe pasar su propio linter.
   out="$(cd "$ROOT" && bash "$LINT" 2>&1)"; rc=$?
   [ "$rc" -eq 0 ] && ok "el repo pasa su propio linter" || fail "el repo no pasa su linter: $out"
+  # Plantillas de comunidad: el linter clasifica por nombre, así que se copian con el nombre real.
+  TPL_DIR="$DOCS_SKILL/templates"
+  for pair in security:SECURITY.md pull-request:PULL_REQUEST_TEMPLATE.md; do
+    t="${pair%%:*}"; real="${pair#*:}"
+    tf="$TPL_DIR/$t.md"
+    [ -f "$tf" ] || continue
+    ctmp="$(mktemp -d)"
+    cp "$tf" "$ctmp/$real"
+    (cd "$ctmp" && bash "$LINT" -- "$real" >/dev/null 2>&1); rc=$?
+    [ "$rc" -eq 0 ] && ok "plantilla $t.md pasa el linter como $real" || fail "plantilla $t.md no pasa el linter como $real (exit $rc)"
+    grep -qF 'Derived view' "$tf" \
+      && fail "plantilla $t.md lleva cabecera de vista derivada" || ok "plantilla $t.md sin cabecera de vista derivada"
+    if grep -q 'TODO: provide' "$tf" && ! grep -E 'TODO: provide[[:space:]]*$' "$tf" >/dev/null; then
+      ok "plantilla $t.md: cada TODO: provide lleva descripción"
+    else
+      fail "plantilla $t.md: falta algún TODO: provide o alguno no tiene descripción"
+    fi
+    printf '\nSee FR-9 for details.\n' >> "$ctmp/$real"
+    (cd "$ctmp" && bash "$LINT" -- "$real" >/dev/null 2>&1); rc=$?
+    [ "$rc" -eq 1 ] && ok "mutación: FR-9 insertado en $t.md hace fallar el linter" || fail "mutación: $t.md con FR-9 no falló (exit $rc)"
+    rm -rf "$ctmp"
+  done
+  # Mutación del linter: sin los dos nombres en classify, bad-security no se detecta.
+  mut="$(mktemp -d)"
+  sed 's/|SECURITY\.md|PULL_REQUEST_TEMPLATE\.md//' "$LINT" > "$mut/lint-broken.sh"
+  if cmp -s "$LINT" "$mut/lint-broken.sh"; then
+    fail "mutación: no se pudieron quitar los nombres de classify"
+  elif [ -d "$FIX/bad-security" ]; then
+    lint_fixture "$FIX/bad-security" "$mut/lint-broken.sh" >/dev/null 2>&1 \
+      && ok "mutación: sin los nombres de classify, bad-security no se detecta" \
+      || fail "mutación: el linter roto aún detecta bad-security"
+  else
+    fail "falta el fixture bad-security"
+  fi
+  rm -rf "$mut"
 else
   fail "falta $LINT"
 fi
@@ -341,6 +417,7 @@ else
 fi
 
 # El comando status y la sección Status de sdd-flow citan el script y su alternativa.
+# shellcheck disable=SC2088 # las rutas con ~ son texto literal tal como aparece en la documentación
 for path in 'skills/sdd-flow/scripts/sdd-status.sh' '~/.claude/skills/sdd-flow/scripts/sdd-status.sh' '~/.config/opencode/skills/sdd-flow/scripts/sdd-status.sh'; do
   grep -qF "$path" "$PLUGIN/commands/status.md" \
     && ok "status.md cita $path" || fail "status.md no cita $path"
@@ -350,6 +427,7 @@ grep -qF '## Status' "$PLUGIN/skills/sdd-flow/SKILL.md" && grep -qF 'sdd-status.
   && ok "sdd-flow/SKILL.md: sección Status con script y alternativa" || fail "sdd-flow/SKILL.md: falta la sección Status (script y alternativa)"
 
 # El comando skills y la sección "Skills inventory" de sdd-flow citan el script, sus rutas y la alternativa.
+# shellcheck disable=SC2088 # las rutas con ~ son texto literal tal como aparece en la documentación
 for path in 'skills/sdd-flow/scripts/sdd-skills.sh' '~/.claude/skills/sdd-flow/scripts/sdd-skills.sh' '~/.config/opencode/skills/sdd-flow/scripts/sdd-skills.sh'; do
   grep -qF "$path" "$PLUGIN/commands/skills.md" \
     && ok "skills.md cita $path" || fail "skills.md no cita $path"
@@ -360,6 +438,7 @@ skills_section_ok() {
   sec="$(awk '/^## /{on = ($0 == "## Skills inventory")} on' "$1")"
   [ -n "$sec" ] || return 1
   local needle
+  # shellcheck disable=SC2088 # las rutas con ~ son texto literal tal como aparece en la documentación
   for needle in 'sdd-skills.sh' '~/.claude/skills/sdd-flow/scripts/sdd-skills.sh' '~/.config/opencode/skills/sdd-flow/scripts/sdd-skills.sh' \
                 "If it can't run" 'explicit' 'templates/skills.md' 'Date:'; do
     printf '%s\n' "$sec" | grep -qF -- "$needle" || return 1
@@ -384,9 +463,44 @@ for doc in README.md plugins/sdd/README.md; do
   grep -qF '/sdd:skills' "$ROOT/$doc" \
     && ok "$doc menciona el comando skills" || fail "$doc no menciona el comando skills"
 done
-grep -qF 'The 11 commands' "$ROOT/docs/artifacts.md" && grep -qF 'docs/skills.md' "$ROOT/docs/artifacts.md" \
-  && grep -qF 'sdd-skills.sh' "$ROOT/docs/artifacts.md" \
-  && ok "docs/artifacts.md: 11 comandos, docs/skills.md y sdd-skills.sh" || fail "docs/artifacts.md: falta el recuento de 11, docs/skills.md o sdd-skills.sh"
+# Los recuentos de comandos se calculan desde plugins/sdd/commands/ y se comparan con la prosa.
+CMD_FILES=()
+for f in "$PLUGIN"/commands/*.md; do CMD_FILES+=("$(basename "$f" .md)"); done
+CMD_N=${#CMD_FILES[@]}
+CMD_CROSS=$((CMD_N - 8))   # las 8 fases son fijas; el resto son transversales
+CMD_OTHER=$((CMD_N - 9))   # transversales menos docs
+check_phrase() { # <ruta relativa> <frase>
+  if doc_has "$ROOT/$1" "$2"; then ok "$1: dice \"$2\""; else fail "$1: se esperaba \"$2\" (según plugins/sdd/commands/)"; fi
+}
+cmd_list_ok() { # <archivo>: la lista entre llaves de "The N commands" coincide con los archivos reales
+  local listed actual
+  listed="$(tr '\n' ' ' < "$1" | grep -o 'commands/{[^}]*}' | head -n1 | sed 's/^commands\/{//; s/}$//' | tr ',' '\n' | sort | tr '\n' ' ')"
+  actual="$(printf '%s\n' "${CMD_FILES[@]}" | sort | tr '\n' ' ')"
+  [ -n "$listed" ] && [ "$listed" = "$actual" ]
+}
+check_artifacts_cmds() { # <archivo>
+  doc_has "$1" "The $CMD_N commands" && cmd_list_ok "$1" && doc_has "$1" 'docs/skills.md' && doc_has "$1" 'sdd-skills.sh'
+}
+if check_artifacts_cmds "$ROOT/docs/artifacts.md"; then
+  ok "docs/artifacts.md: \"The $CMD_N commands\", lista de comandos real, docs/skills.md y sdd-skills.sh"
+else
+  fail "docs/artifacts.md: se esperaba \"The $CMD_N commands\" con la lista {$(printf '%s,' "${CMD_FILES[@]}" | sed 's/,$//')}, docs/skills.md y sdd-skills.sh"
+fi
+check_phrase README.md "the $CMD_N slash commands"
+check_phrase README.md "plus $(num_word "$CMD_CROSS") cross-cutting commands"
+check_phrase plugins/sdd/README.md "$(num_word "$CMD_CROSS") cross-cutting commands"
+check_phrase plugins/sdd/skills/sdd-flow/SKILL.md "are the other $(num_word "$CMD_OTHER")"
+# La puerta no es vacua: con otro número en una copia, la misma comprobación debe fallar.
+CT="$(mktemp -d)"
+sed "s/The $CMD_N commands/The $((CMD_N + 1)) commands/" "$ROOT/docs/artifacts.md" > "$CT/artifacts.md"
+if cmp -s "$ROOT/docs/artifacts.md" "$CT/artifacts.md"; then
+  fail "mutación: el sed no cambió el recuento de comandos"
+elif ! check_artifacts_cmds "$CT/artifacts.md"; then
+  ok "mutación: un recuento de comandos distinto hace fallar la comprobación"
+else
+  fail "mutación: un recuento de comandos distinto no se detectó"
+fi
+rm -rf "$CT"
 grep -qF 'the 10' "$ROOT/README.md" && fail "README.md sigue diciendo 'the 10' comandos" || ok "README.md: sin el recuento antiguo de comandos"
 
 echo "→ Inventario de skills (sdd-skills.sh)"
@@ -408,7 +522,7 @@ if [ -f "$SKILLS" ] && [ -d "$KFIX" ]; then
   ksnap0="$(skills_snap)"
   # skills_case <home> <directorio de trabajo> [script]: salida del script con ese HOME
   skills_case() {
-    (cd "$2" && HOME="$1" XDG_CONFIG_HOME= bash "${3:-$SKILLS}" 2>&1)
+    (cd "$2" && HOME="$1" XDG_CONFIG_HOME='' bash "${3:-$SKILLS}" 2>&1)
   }
   skills_case "$KT/home-full" "$KT/project" >/dev/null; krc=$?
   [ "$krc" = 0 ] && ok "skills: sale 0 con un inventario completo" || fail "skills: salió $krc con un inventario completo"
@@ -461,6 +575,32 @@ else
   fail "falta tests/smoke-clients.sh"
 fi
 
+echo "→ shellcheck (scripts de shell)"
+# Umbral warning: los avisos de estilo/info no bloquean, los de corrección sí.
+# Los fixtures quedan fuera porque contienen scripts rotos a propósito.
+SC_FILES=()
+while IFS= read -r f; do SC_FILES+=("$f"); done < <(
+  cd "$ROOT" && find . -name '*.sh' -not -path './tests/fixtures/*' -not -path './.git/*' | sort
+)
+if [ "${#SC_FILES[@]}" -eq 0 ]; then
+  fail "shellcheck: no se encontró ningún script *.sh"
+elif command -v shellcheck >/dev/null 2>&1; then
+  sc_out="$(cd "$ROOT" && shellcheck -S warning -s bash "${SC_FILES[@]}" 2>&1)" \
+    && ok "shellcheck -S warning: ${#SC_FILES[@]} scripts limpios ($(shellcheck --version | sed -n 2p))" \
+    || fail "shellcheck encontró problemas:
+$sc_out"
+  SCT="$(mktemp -d)"
+  printf '#!/usr/bin/env bash\ncd "$1"\nrm -rf ./*\n' > "$SCT/cd-sin-guarda.sh"
+  if shellcheck -S warning -s bash "$SCT/cd-sin-guarda.sh" >/dev/null 2>&1; then
+    fail "mutación: un cd sin guarda no hizo fallar shellcheck"
+  else ok "mutación: un cd sin guarda hace fallar shellcheck"; fi
+  rm -rf "$SCT"
+elif [ "${CI:-}" = "true" ]; then
+  fail "shellcheck es obligatorio en CI"
+else
+  echo "  - shellcheck no instalado: se omite"
+fi
+
 echo "→ Versión"
 # Las cuatro cadenas: plugin.json (Claude), plugin.json (Copilot) y las dos del marketplace de Copilot.
 versions="$(
@@ -477,6 +617,22 @@ if [ "$count" = "4" ] && [ "$distinct" = "1" ]; then
 else
   fail "versiones de manifiestos inconsistentes ($count cadenas, $distinct distintas): $(printf '%s' "$versions" | tr '\n' ' ')"
 fi
+badge_ok() { # <README>: la insignia de versión coincide con la versión canónica
+  grep -qF "img.shields.io/badge/plugin-$canonical-" "$1"
+}
+if [ -n "$canonical" ] && badge_ok "$ROOT/README.md"; then
+  ok "README.md: la insignia de versión coincide ($canonical)"
+else
+  fail "README.md: la insignia 'plugin-$canonical' no coincide con la versión de los manifiestos"
+fi
+BT="$(mktemp -d)"
+sed 's#badge/plugin-[0-9][0-9.]*-#badge/plugin-0.0.0-#' "$ROOT/README.md" > "$BT/README.md"
+if cmp -s "$ROOT/README.md" "$BT/README.md"; then
+  fail "mutación: el sed no cambió la insignia de versión"
+elif ! badge_ok "$BT/README.md"; then
+  ok "mutación: una insignia con otra versión hace fallar la comprobación"
+else fail "mutación: una insignia con otra versión no se detectó"; fi
+rm -rf "$BT"
 if [ -n "$canonical" ] && grep -qF "## [$canonical]" "$ROOT/CHANGELOG.md"; then
   ok "CHANGELOG.md tiene el encabezado [$canonical]"
 else
@@ -520,6 +676,8 @@ if [ -x "$ROOT/install.sh" ]; then
     "$SMOKE/.claude/skills/sdd-documents/templates/app-flow.md" \
     "$SMOKE/.claude/skills/sdd-documents/templates/ux-brief.md" \
     "$SMOKE/.claude/skills/sdd-documents/templates/prd.md" \
+    "$SMOKE/.claude/skills/sdd-documents/templates/security.md" \
+    "$SMOKE/.claude/skills/sdd-documents/templates/pull-request.md" \
     "$SMOKE/.config/opencode/skills/sdd-flow/SKILL.md" \
     "$SMOKE/.config/opencode/commands/sdd-spec.md" \
     "$SMOKE/.config/opencode/commands/sdd-docs.md" \
@@ -527,6 +685,8 @@ if [ -x "$ROOT/install.sh" ]; then
     "$SMOKE/.config/opencode/skills/sdd-documents/templates/app-flow.md" \
     "$SMOKE/.config/opencode/skills/sdd-documents/templates/ux-brief.md" \
     "$SMOKE/.config/opencode/skills/sdd-documents/templates/prd.md" \
+    "$SMOKE/.config/opencode/skills/sdd-documents/templates/security.md" \
+    "$SMOKE/.config/opencode/skills/sdd-documents/templates/pull-request.md" \
     "$SMOKE/.config/opencode/skills/spec-generator/LICENSE-APACHE" \
     "$SMOKE/.config/opencode/skills/spec-generator/NOTICE" \
     "$SMOKE/.claude/skills/sdd-flow/LICENSE-APACHE" \

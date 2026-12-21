@@ -7,7 +7,8 @@ Principles live in `docs/constitution.md`; the map of artifacts in
 
 ## Commands
 
-- `bash tests/validate.sh` — quality gate (JSON, frontmatter, versions, fixtures, install smoke).
+- `bash tests/validate.sh` — quality gate (JSON, frontmatter, versions, fixtures, install smoke, shellcheck).
+  `shellcheck` runs over every script when it is installed and is required in CI.
 - `claude plugin validate ./plugins/sdd --strict` — Claude manifest. Also a gate.
 - `bash tests/smoke-clients.sh` — real clients, local only; never in CI or in the gate.
 
@@ -36,8 +37,9 @@ Both gate commands must pass before a task counts as closed.
 
 ## Release
 
-1. Bump the version in the four places the gate checks (both `plugin.json`
-   files and both entries of `.github/plugin/marketplace.json`).
+1. Bump the version in the five places the gate checks (both `plugin.json`
+   files, both entries of `.github/plugin/marketplace.json` and the version
+   badge in `README.md`).
 2. Add the `CHANGELOG.md` section (move what sits under `[Unreleased]`) and the
    `docs/roadmap.md` entry.
 3. Run both gate commands, then `bash tests/smoke-clients.sh`.
